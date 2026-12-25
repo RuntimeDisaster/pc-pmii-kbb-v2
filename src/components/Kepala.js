@@ -1,17 +1,30 @@
 'use client'
+import { useState } from 'react'
 import Link from 'next/link'
-import { Mail, MapPin, Phone } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { Home, Info, Mail, MapPin, Menu, Newspaper, PenLine, Phone, X } from 'lucide-react'
+
+const TAUTAN = [['/', 'Beranda', Home], ['/kabar', 'Kabar Pergerakan', Newspaper], ['/opini', 'Opini Kader', PenLine], ['/tentang', 'Tentang Kami', Info]]
 
 export function Kepala() {
+  const jalur = usePathname()
+  const [buka, setBuka] = useState(false)
+  const item = ([h, t, I]) => (
+    <Link key={h} href={h} onClick={() => setBuka(false)} className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ${jalur === h ? 'bg-[#1e3a8a] text-[#fff] shadow-md' : 'text-slate-600 hover:bg-[#fef3c7] hover:text-[#0f1f4d]'}`}><I className="h-4 w-4" />{t}</Link>
+  )
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-3 px-4 py-3">
-        <Link href="/" className="flex flex-1 items-center gap-2"><img src="/logo-pmii.png" alt="Logo PMII" className="h-11" /><span className="font-serif text-xl font-bold text-[#1e3a8a]">PMII Connect<small className="block font-sans text-xs font-normal text-slate-500">Kab. Bandung Barat</small></span></Link>
-        <Link href="/login" className="rounded-full border border-[#1e3a8a] px-4 py-2 text-sm font-semibold text-[#1e3a8a]">Masuk</Link>
-        <Link href="/daftar" className="rounded-full bg-[#f59e0b] px-4 py-2 text-sm font-semibold text-[#0f172a]">Daftar</Link>
-        <nav className="order-last flex w-full justify-center gap-5 overflow-x-auto whitespace-nowrap text-sm font-medium text-slate-700">
-          {[['/', 'Beranda'], ['/kabar', 'Kabar Pergerakan'], ['/opini', 'Opini Kader'], ['/tentang', 'Tentang Kami']].map(([h, t]) => <Link key={h} href={h} className="hover:text-[#f59e0b]">{t}</Link>)}
-        </nav>
+    <header className="sticky top-0 z-30 px-3 pt-3">
+      <div className="mx-auto max-w-6xl rounded-3xl border border-slate-200 bg-[#fff]/90 px-4 py-2 shadow-lg shadow-blue-900/10 backdrop-blur">
+        <div className="flex items-center gap-2">
+          <Link href="/" className="flex flex-1 items-center gap-2"><img src="/logo-pmii.png" alt="Logo PMII" className="h-10" /><span className="font-serif font-bold leading-tight text-[#1e3a8a]">PMII Connect<small className="block font-sans text-[11px] font-normal text-slate-500">Kab. Bandung Barat</small></span></Link>
+          <nav className="hidden gap-1 lg:flex">{TAUTAN.map(item)}</nav>
+          <div className="flex flex-1 justify-end gap-2">
+            <Link href="/login" className="hidden rounded-full border border-[#1e3a8a] px-4 py-2 text-sm font-semibold text-[#1e3a8a] hover:bg-[#e8edfb] sm:block">Masuk</Link>
+            <Link href="/daftar" className="rounded-full bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] px-4 py-2 text-sm font-semibold text-[#0f172a] shadow">Daftar</Link>
+            <button aria-label="Menu" aria-expanded={buka} onClick={() => setBuka(!buka)} className="rounded-full p-2 text-[#1e3a8a] lg:hidden">{buka ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
+          </div>
+        </div>
+        {buka && <nav className="mt-2 grid gap-1 border-t border-slate-200 pt-2 lg:hidden">{TAUTAN.map(item)}{item(['/login', 'Masuk', Home])}</nav>}
       </div>
     </header>
   )

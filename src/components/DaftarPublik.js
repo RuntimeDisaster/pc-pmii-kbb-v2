@@ -16,7 +16,7 @@ export default function DaftarPublik({ judul, jenis, id }) {
     <main className="terang min-h-screen text-white">
       <Navbar />
       <section className="mx-auto max-w-3xl space-y-4 px-4 pt-8 pb-24">
-        {judul && <h1 className="text-3xl font-bold">{judul}</h1>}
+        {judul && <div className="rounded-3xl bg-gradient-to-br from-[#0f1f4d] to-[#1e40af] p-8 text-center"><p className="font-serif text-3xl font-bold text-[#fff]">{judul}</p><p className="mt-1 text-sm text-[#dbeafe]">PC PMII Kabupaten Bandung Barat</p></div>}
         {data?.length === 0 && <p className="text-white/60">Belum ada tulisan.</p>}
         {data?.map(t => (
           <article key={t.id} className="rounded-2xl border border-white/10 bg-white/5 p-5">

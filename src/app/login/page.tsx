@@ -1,28 +1,22 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Loader2, Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react'
-import Image from 'next/image'
+import { useRouter } from 'next/navigation'
+import { ArrowLeft, Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import { supabase } from '@/lib/supabase'
 
 export default function LoginPage() {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
   const [daftar, setDaftar] = useState(false)
   useEffect(() => { setDaftar(location.search.includes('daftar')) }, [])
 
+  const [lihat, setLihat] = useState(false)
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
@@ -46,128 +40,37 @@ export default function LoginPage() {
     if (error) setError(error.message)
   }
 
+  const isian = 'w-full rounded-xl border border-slate-300 bg-[#fff] py-3 pl-10 pr-3 text-sm text-slate-900 focus:border-[#1e3a8a] focus:outline-none focus:ring-2 focus:ring-blue-200'
   return (
-    <div className="min-h-screen bg-[#0f172a] flex items-center justify-center p-4">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-[#1e3a5f] rounded-full blur-3xl opacity-30" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-[#3b82f6] rounded-full blur-3xl opacity-20" />
-      </div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="relative z-10 w-full max-w-md"
-      >
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: 'spring' }}
-            className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-[#1e3a5f] mb-4"
-          >
-            <Image
-              src="/logo-pmii.png"
-              alt="Logo PMII"
-              width={60}
-              height={60}
-              className="object-contain"
-            />
-          </motion.div>
-          <h1 className="text-2xl font-bold text-white">PC PMII</h1>
-          <p className="text-white/60">Kabupaten Bandung Barat</p>
+    <main className="grid min-h-screen bg-[#f4f6fb] text-slate-800 lg:grid-cols-2">
+      <section className="relative hidden flex-col justify-center overflow-hidden bg-gradient-to-br from-[#0f1f4d] to-[#1e40af] p-16 text-[#fff] lg:flex">
+        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#f59e0b]/30 blur-3xl" />
+        <img src="/logo-pmii.png" alt="" className="h-24 w-fit" />
+        <h2 className="mt-6 font-serif text-4xl font-bold">Dzikir, Pikir,<br /><span className="text-[#f59e0b]">Amal Saleh</span></h2>
+        <p className="mt-4 max-w-sm text-blue-100">Satu akun untuk kelas, sertifikat, dan karya kader PMII Kabupaten Bandung Barat.</p>
+      </section>
+      <section className="flex items-center justify-center p-5">
+        <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-[#fff] p-7 shadow-xl shadow-blue-900/10">
+          <img src="/logo-pmii.png" alt="Logo PMII" className="mx-auto h-16" />
+          <h1 className="mt-3 text-center font-serif text-2xl font-bold text-[#0f1f4d]">{daftar ? 'Buat Akun' : 'Selamat Datang'}</h1>
+          <div className="my-5 grid grid-cols-2 rounded-full bg-slate-100 p-1 text-sm font-semibold">
+            {[false, true].map(d => <button key={String(d)} type="button" onClick={() => { setDaftar(d); setError('') }} className={`rounded-full py-2 ${daftar === d ? 'bg-[#1e3a8a] text-[#fff]' : 'text-slate-500'}`}>{d ? 'Daftar' : 'Masuk'}</button>)}
+          </div>
+          <button type="button" onClick={google} className="flex w-full items-center justify-center gap-3 rounded-full border border-[#747775] bg-[#fff] py-3 text-sm font-medium text-[#1f1f1f] hover:bg-[#f2f2f2]">
+            <img src="/google.svg" alt="" className="h-5 w-5" onError={e => { e.currentTarget.style.display = 'none' }} />
+            Lanjutkan dengan Google
+          </button>
+          <p className="my-4 flex items-center gap-3 text-xs text-slate-400 before:h-px before:flex-1 before:bg-slate-200 after:h-px after:flex-1 after:bg-slate-200">atau dengan email</p>
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <label className="relative block"><Mail className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" /><input type="email" required aria-label="Email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} className={isian} /></label>
+            <label className="relative block"><Lock className="absolute left-3 top-3.5 h-4 w-4 text-slate-400" /><input type={lihat ? 'text' : 'password'} required minLength={daftar ? 8 : undefined} aria-label="Kata sandi" placeholder="Kata sandi" value={password} onChange={e => setPassword(e.target.value)} className={isian} />
+              <button type="button" aria-label="Tampilkan kata sandi" onClick={() => setLihat(!lihat)} className="absolute right-3 top-3.5 text-slate-400">{lihat ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></label>
+            {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+            <button disabled={loading} className="w-full rounded-full bg-gradient-to-r from-[#f59e0b] to-[#fbbf24] py-3 text-sm font-bold text-[#0f172a] disabled:opacity-60">{loading ? 'Memproses...' : daftar ? 'Buat akun' : 'Masuk'}</button>
+          </form>
+          <Link href="/" className="mt-5 flex items-center justify-center gap-2 text-sm text-slate-500"><ArrowLeft className="h-4 w-4" />Kembali ke Beranda</Link>
         </div>
-
-        {/* Login Card */}
-        <Card className="bg-[#1e293b] border-[#3b82f6]/20 backdrop-blur-sm">
-          <CardHeader className="text-center">
-            <CardTitle className="text-xl text-white">{daftar ? 'Buat Akun' : 'Masuk ke Akun'}</CardTitle>
-            <CardDescription className="text-white/60">
-              Masukkan email dan password untuk melanjutkan
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <Alert variant="destructive" className="bg-red-500/10 border-red-500/30">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-white/80">Email</label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-                  <Input
-                    type="email"
-                    placeholder="email@contoh.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    className="pl-10 bg-[#0f172a] border-[#3b82f6]/30 text-white placeholder:text-white/40 focus:border-[#f59e0b]"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-white/80">Password</label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-                  <Input
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Masukkan password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="pl-10 pr-10 bg-[#0f172a] border-[#3b82f6]/30 text-white placeholder:text-white/40 focus:border-[#f59e0b]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/60"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#f59e0b] text-[#1e3a5f] hover:bg-[#f59e0b]/90 font-semibold py-2.5"
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Memproses...
-                  </>
-                ) : (
-                  daftar ? 'Daftar' : 'Masuk'
-                )}
-              </Button>
-            </form>
-            <button type="button" onClick={google} className="mt-3 flex w-full items-center justify-center gap-3 rounded-md border border-[#dadce0] bg-white px-4 py-2 text-sm font-medium text-[#1f1f1f] hover:bg-[#f7f8f8]">
-              <img src="/google.svg" alt="" className="h-[18px] w-[18px]" onError={e => { e.currentTarget.style.display = 'none' }} />
-              Lanjutkan dengan Google
-            </button>
-            <button type="button" onClick={() => setDaftar(!daftar)} className="w-full mt-4 text-sm text-[#f59e0b]">
-              {daftar ? 'Sudah punya akun? Masuk' : 'Belum punya akun? Daftar'}
-            </button>
-
-            {/* Test Credentials */}
-          </CardContent>
-        </Card>
-
-        {/* Back to Home */}
-        <div className="text-center mt-6">
-          <Link href="/" className="text-white/60 hover:text-white text-sm inline-flex items-center gap-2">
-            <span>← Kembali ke Beranda</span>
-          </Link>
-        </div>
-      </motion.div>
-    </div>
+      </section>
+    </main>
   )
 }

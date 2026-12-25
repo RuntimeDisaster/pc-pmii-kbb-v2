@@ -385,11 +385,21 @@ body{background:#0f172a}
 
 /* tema terang biru-kuning (menimpa gaya gelap lama) */
 body { background: #f4f6fb }
-.terang { background: #f4f6fb !important; background-image: none !important; color: #0f172a !important }
-.terang .text-white, .terang [class*="text-white/"] { color: #475569 }
-.terang h1, .terang h2, .terang h3, .terang b, .terang h2 .text-white, .terang h3.text-white { color: #0f1f4d }
-.terang [class*="bg-white/"], .terang [class*="bg-[#1e293b]"], .terang [class*="bg-[#0f172a]"], .terang [class*="from-[#"], .terang [class*="-900/"] { background: #fff !important }
-.terang [class*="border-white"], .terang [class*="border-t"] { border-color: #e2e8f0 !important }
-.terang input, .terang select, .terang textarea { background: #fff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important }
-.terang [class*="bg-[#f59e0b]"].text-white, .terang [class*="bg-blue-6"], .terang [class*="bg-purple-6"], .terang [class*="bg-emerald-6"], .terang [class*="bg-orange-5"], .terang [class*="bg-red-6"], .terang [class*="bg-gradient-to"]:not([class*="-900/"]):not([class*="from-[#"]), .terang [class*="bg-gradient-to"]:not([class*="-900/"]):not([class*="from-[#"]) * { color: #fff !important }
-.terang main .rounded-2xl { box-shadow: 0 2px 12px rgb(15 31 77 / .06) }
+html:not(.malam) .terang { background: #f4f6fb !important; background-image: none !important; color: #0f172a !important }
+html:not(.malam) .terang .text-white, html:not(.malam) .terang [class*="text-white/"] { color: #475569 }
+html:not(.malam) .terang h1, html:not(.malam) .terang h2, html:not(.malam) .terang h3, html:not(.malam) .terang b, html:not(.malam) .terang h2 .text-white, html:not(.malam) .terang h3.text-white { color: #0f1f4d }
+html:not(.malam) .terang [class*="bg-white/"], html:not(.malam) .terang [class*="bg-[#1e293b]"], html:not(.malam) .terang [class*="bg-[#0f172a]"], html:not(.malam) .terang [class*="from-[#"], html:not(.malam) .terang [class*="-900/"] { background: #fff !important }
+html:not(.malam) .terang [class*="border-white"], html:not(.malam) .terang [class*="border-t"] { border-color: #e2e8f0 !important }
+html:not(.malam) .terang input, html:not(.malam) .terang select, html:not(.malam) .terang textarea { background: #fff !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important }
+html:not(.malam) .terang [class*="bg-[#f59e0b]"].text-white, html:not(.malam) .terang [class*="bg-blue-6"], html:not(.malam) .terang [class*="bg-purple-6"], html:not(.malam) .terang [class*="bg-emerald-6"], html:not(.malam) .terang [class*="bg-orange-5"], html:not(.malam) .terang [class*="bg-red-6"], html:not(.malam) .terang [class*="bg-gradient-to"]:not([class*="-900/"]):not([class*="from-[#"]), html:not(.malam) .terang [class*="bg-gradient-to"]:not([class*="-900/"]):not([class*="from-[#"]) * { color: #fff !important }
+html:not(.malam) .terang main .rounded-2xl { box-shadow: 0 2px 12px rgb(15 31 77 / .06) }
+
+/* mode gelap */
+html.malam, html.malam body { background: #0b1020 }
+html.malam .terang { background: #0b1020 !important; color: #e2e8f0 !important }
+html.malam .terang [class*="bg-[#fff]"], html.malam .terang .bg-white { background: #141d36 !important }
+html.malam .terang [class*="border-slate"] { border-color: rgb(255 255 255 / .1) !important }
+html.malam .terang [class*="text-slate"] { color: #a5b4cf !important }
+html.malam .terang [class*="hover:bg-slate"]:hover { background: rgb(255 255 255 / .08) !important }
+html:not(.malam) .terang thead { background: #e8edfb }
+.terang table tbody tr:nth-child(even) { background: rgb(30 58 138 / .04) }

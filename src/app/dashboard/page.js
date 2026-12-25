@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import Pengaturan from '@/components/Pengaturan'
 import Struktur from '@/components/Struktur'
-import { Activity, ArrowRight, Bell, Building2, ChevronDown, Database, FileText, Globe, LayoutGrid, LogOut, MapPin, Menu, Search, Settings, Sparkles, User, UserCog, Users } from 'lucide-react'
+import { Activity, ArrowRight, Bell, Building2, ChevronDown, Database, FileText, Globe, LayoutGrid, LogOut, Moon, Sun, X, MapPin, Menu, Search, Settings, Sparkles, User, UserCog, Users } from 'lucide-react'
 import Unit from '@/components/Unit'
 import Akun from '@/components/Akun'
 import Ringkasan, { WARNA } from '@/components/Ringkasan'
@@ -31,6 +31,14 @@ export default function Dashboard() {
   const [buka, setBuka] = useState(false)
   const [ciut, setCiut] = useState(true)
   const [laci, setLaci] = useState(null)
+  const [malam, setMalam] = useState(false)
+  const [notif, setNotif] = useState(false)
+  useEffect(() => { try { setMalam(localStorage.getItem('malam') === '1') } catch {} }, [])
+  useEffect(() => {
+    document.documentElement.classList.toggle('malam', malam)
+    return () => document.documentElement.classList.remove('malam')
+  }, [malam])
+  const ganti = () => { try { localStorage.setItem('malam', malam ? '0' : '1') } catch {} setMalam(!malam) }
   const [profil, setProfil] = useState(false)
   const [tutup, setTutup] = useState([])
   const [cari, setCari] = useState('')
@@ -126,29 +134,28 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen dasbor terang min-h-screen">
 
-      <nav aria-label="Navigasi bawah" className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#0f172a]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden lg:hidden">
+      {laci && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setLaci(null)} />}
+      <nav aria-label="Navigasi bawah" className="fixed inset-x-3 bottom-3 z-40 mb-[env(safe-area-inset-bottom)] print:hidden lg:hidden">
         {laci && (
-          <div className="max-h-[50vh] overflow-y-auto border-b border-white/10 p-2">
-            {grup.find(g => g[0] === laci)?.[3].map(m => <button key={m} onClick={() => pilih(m)} className={`block w-full rounded-xl px-4 py-3 text-left text-sm ${menu === m ? 'bg-[#f59e0b]/15 font-semibold text-[#f59e0b]' : 'text-white/70'}`}>{label(m)}</button>)}
+          <div className="mb-2 max-h-[55vh] overflow-y-auto rounded-3xl border border-slate-200 bg-[#fff] p-4 shadow-2xl animate-in slide-in-from-bottom-4">
+            <div className="mb-3 flex items-center justify-between"><p className="font-semibold">{laci}</p><button aria-label="Tutup" onClick={() => setLaci(null)}><X className="h-4 w-4" /></button></div>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {(laci === 'Saya' ? (aktif ? ['Pengaturan', 'Keluar'] : ['Keluar']) : grup.find(g => g[0] === laci)?.[3] || []).map(m => (
+                <button key={m} onClick={async () => { if (m !== 'Keluar') return pilih(m); await supabase.auth.signOut(); location.href = '/' }} className={`min-h-[56px] rounded-2xl border p-3 text-sm font-medium ${menu === m ? 'border-[#f59e0b] bg-[#f59e0b]/15' : 'border-slate-200'} ${m === 'Keluar' ? 'text-red-500' : ''}`}>{m === 'Keluar' ? m : label(m)}</button>
+              ))}
+            </div>
           </div>
         )}
-        {laci === 'Saya' && (
-          <div className="border-b border-white/10 p-2 text-sm">
-            {aktif && <button onClick={() => pilih('Pengaturan')} className="block w-full px-4 py-3 text-left text-white/70">Pengaturan</button>}
-            <button onClick={async () => { await supabase.auth.signOut(); location.href = '/' }} className="block w-full px-4 py-3 text-left text-red-400">Keluar</button>
-          </div>
-        )}
-        <div className="flex justify-around p-2">
-          {grup.map(([n, I, w, isi]) => (
-            <button key={n} onClick={() => isi.length === 1 ? pilih(isi[0]) : setLaci(laci === n ? null : n)} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-              <span className={`rounded-xl p-2 ${isi.includes(menu) || laci === n ? `bg-gradient-to-br ${w}` : 'text-white/50'}`}><I className="h-5 w-5" /></span>
-              <span className={`truncate text-[10px] ${isi.includes(menu) ? 'font-semibold text-[#f59e0b]' : 'text-white/50'}`}>{n === 'Web Content' ? 'Konten' : n}</span>
-            </button>
-          ))}
-          <button onClick={() => setLaci(laci === 'Saya' ? null : 'Saya')} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-            <span className={`rounded-xl p-2 ${laci === 'Saya' || menu === 'Pengaturan' ? 'bg-gradient-to-br from-blue-500 to-violet-500' : 'text-white/50'}`}><User className="h-5 w-5" /></span>
-            <span className="text-[10px] text-white/50">Saya</span>
-          </button>
+        <div className="flex rounded-3xl border border-slate-200 bg-[#fff] p-2 shadow-2xl">
+          {[...grup, ['Saya', User, '', ['Pengaturan', 'Keluar']]].map(([n, I, , isi]) => {
+            const nyala = laci ? laci === n : isi.includes(menu)
+            return (
+              <button key={n} onClick={() => isi.length === 1 && n !== 'Saya' ? pilih(isi[0]) : setLaci(laci === n ? null : n)} className="flex min-w-0 flex-1 flex-col items-center gap-1">
+                <span className={`rounded-full px-3 py-1.5 ${nyala ? 'bg-[#1e3a8a] text-[#fff]' : 'text-slate-500'}`}><I className="h-5 w-5" /></span>
+                <span className={`max-w-full truncate text-[10px] ${nyala ? 'font-bold' : 'text-slate-500'}`}>{n === 'Web Content' ? 'Konten' : n}</span>
+              </button>
+            )
+          })}
         </div>
       </nav>
 
@@ -174,10 +181,20 @@ export default function Dashboard() {
             <input value={cari} onChange={e => setCari(e.target.value)} placeholder="Cari menu..." className="w-48 rounded-full border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-sm" />
             {hasil.length > 0 && <div className="absolute w-full rounded-xl border border-white/10 bg-[#1e293b] p-1">{hasil.map(m => <button key={m} onClick={() => pilih(m)} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-white/10">{label(m)}</button>)}</div>}
           </div>
-          <button aria-label="Pendaftar menunggu" className="relative" onClick={() => pilih('Dashboard')}>
-            <Bell className="h-5 w-5 text-white/70" />
-            {admin && antrean.length > 0 && <span className="absolute -right-2 -top-2 rounded-full bg-[#f59e0b] px-1.5 text-xs font-bold text-black">{antrean.length}</span>}
-          </button>
+          <button aria-label={malam ? 'Mode terang' : 'Mode gelap'} onClick={ganti} className="rounded-full p-2">{malam ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>
+          <div className="relative">
+            <button aria-label="Notifikasi" aria-expanded={notif} className="relative p-2" onClick={() => { setNotif(!notif); setLaci(null) }}>
+              <Bell className="h-5 w-5" />
+              {admin && antrean.length > 0 && <span className="absolute right-0 top-0 rounded-full bg-[#f59e0b] px-1.5 text-xs font-bold text-[#000]">{antrean.length}</span>}
+            </button>
+            {notif && (
+              <div className="absolute right-0 top-full z-40 mt-2 w-64 rounded-2xl border border-slate-200 bg-[#fff] p-3 text-sm shadow-xl">
+                <p className="mb-2 font-semibold">Pendaftar menunggu</p>
+                {(!admin || antrean.length === 0) && <p className="text-slate-500">Tidak ada notifikasi.</p>}
+                {admin && antrean.slice(0, 5).map(o => <button key={o.id} onClick={() => { pilih('Dashboard'); setNotif(false) }} className="block w-full rounded-xl px-2 py-2 text-left hover:bg-slate-100">{o.nama}<small className="block text-slate-500">{nama(o.unit_id)}</small></button>)}
+              </div>
+            )}
+          </div>
         </header>
 
       <main key={menu} className="mx-auto max-w-7xl space-y-5 p-4 pb-28 md:p-8 md:pb-28 lg:pb-8">
@@ -235,7 +252,7 @@ export default function Dashboard() {
 
         {menu === 'Struktur Pengurus' && <Struktur />}
         {menu === 'Pesan Masuk' && <Pesan />}
-        {menu === 'Pengaturan' && <Pengaturan saya={saya} muat={muat} />}
+        {menu === 'Pengaturan' && <Pengaturan saya={saya} muat={muat} oleh={`${saya.nama || saya.email} (${PC})`} />}
 
         {menu === 'Dashboard' && aktif && !admin && <Ringkasan saya={saya} grup={grup} pilih={pilih} label={label} unitKu={[nama(saya.unit_id), nama(unit.find(u => u.id === saya.unit_id)?.induk_id)].filter(x => x !== '-').join(' • ')} />}
         {LEVEL.includes(menu) && <Unit key={menu} tingkat={menu} daftar={daftarUnit} induk={induk} nama={nama} muat={muat} />}

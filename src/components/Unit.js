@@ -2,9 +2,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Download, FileText, Pencil, Plus, Trash2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { cetak } from '@/lib/cetak'
 import Modal, { Tabel, input, utama, biasa } from '@/components/Modal'
 
-export default function Unit({ tingkat, daftar, induk, nama, muat }) {
+export default function Unit({ tingkat, daftar, induk, nama, muat, oleh }) {
   const [info, setInfo] = useState({})
   const [form, setForm] = useState(null)
   const [hapus, setHapus] = useState(null)
@@ -51,7 +52,7 @@ export default function Unit({ tingkat, daftar, induk, nama, muat }) {
   return (
     <>
       <div className="flex flex-wrap justify-end gap-2 print:hidden">
-        <button className={`${biasa} flex items-center gap-2`} onClick={() => print()}><FileText className="h-4 w-4" />Export PDF</button>
+        <button className={`${biasa} flex items-center gap-2`} onClick={() => cetak({ judul: `Data ${tingkat === 'PK' ? 'Komisariat' : tingkat === 'PR' ? 'Rayon' : tingkat}`, oleh, kolom: ['Nama', lembaga, 'Induk', 'Ketua', 'Telepon', 'Email', 'Status'], baris: daftar.map(u => { const i = info[u.id] || {}; return [u.nama, i.lembaga, nama(u.induk_id), i.ketua, i.telepon, i.email, i.aktif === false ? 'Tidak aktif' : 'Aktif'] }) })}><FileText className="h-4 w-4" />Export PDF</button>
         <button className={`${biasa} flex items-center gap-2`} onClick={ekspor}><Download className="h-4 w-4" />Export CSV</button>
         <button className={`${utama} flex items-center gap-2`} onClick={() => setForm({})}><Plus className="h-4 w-4" />Tambah {tingkat}</button>
       </div>
