@@ -2,9 +2,9 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { FileText, Home, Info, Mail, MapPin, Menu, Newspaper, PenLine, Phone, X } from 'lucide-react'
+import { Home, Info, Mail, MapPin, Menu, Newspaper, PenLine, Phone, X } from 'lucide-react'
 
-const TAUTAN = [['/', 'Beranda', Home], ['/kabar', 'Kabar Pergerakan', Newspaper], ['/opini', 'Opini Kader', PenLine], ['/tentang', 'Tentang Kami', Info], ['/sk', 'Permohonan SK', FileText]]
+const TAUTAN = [['/', 'Beranda', Home], ['/kabar', 'Kabar Pergerakan', Newspaper], ['/opini', 'Opini Kader', PenLine], ['/tentang', 'Tentang Kami', Info]]
 
 export function Kepala() {
   const jalur = usePathname()

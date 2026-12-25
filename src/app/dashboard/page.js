@@ -12,6 +12,7 @@ import Grafik from '@/components/Grafik'
 import Unggulan from '@/components/Unggulan'
 import { Kerangka } from '@/components/Keadaan'
 import SK from '@/components/SK'
+import AjukanSK from '@/components/AjukanSK'
 import Pesan from '@/components/Pesan'
 import Tulisan from '@/components/Tulisan'
 import { Kelas, Sertifikat } from '@/components/Kegiatan'
@@ -86,6 +87,7 @@ export default function Dashboard() {
     ...(aktif ? KONTEN : []),
     ...(admin && saya.peran !== 'pr' ? LEVEL.slice(mulai) : []),
     ...(aktif && saya.peran === 'superadmin' ? ['Akun'] : []),
+    ...(aktif && saya.peran === 'pk' ? ['Pengajuan SK'] : []),
     ...(aktif && ['superadmin', 'pc'].includes(saya.peran) ? ['Gambar Unggulan', 'Struktur Pengurus', 'Pesan Masuk', 'Pengajuan SK'] : []),
     ...(aktif ? ['Pengaturan'] : [])]
   const antrean = akun.filter(a => a.status === 'menunggu' && a.id !== saya.id)
@@ -222,7 +224,7 @@ export default function Dashboard() {
           </div>
         )}
         {menu === 'Dashboard' && admin && <Grafik unit={unit} akun={akun} di={di} />}
-        {menu === 'Pengajuan SK' && <SK nama={nama} />}
+        {menu === 'Pengajuan SK' && (saya.peran === 'pk' ? <AjukanSK komisariat={nama(saya.unit_id)} /> : <SK nama={nama} />)}
         {menu === 'Gambar Unggulan' && <Unggulan />}
 
         {menu === 'Dashboard' && ['baru', 'ditolak'].includes(saya.status) && (
