@@ -11,6 +11,7 @@ import Ringkasan, { WARNA } from '@/components/Ringkasan'
 import Grafik from '@/components/Grafik'
 import Unggulan from '@/components/Unggulan'
 import { Kerangka } from '@/components/Keadaan'
+import SK from '@/components/SK'
 import Pesan from '@/components/Pesan'
 import Tulisan from '@/components/Tulisan'
 import { Kelas, Sertifikat } from '@/components/Kegiatan'
@@ -85,7 +86,7 @@ export default function Dashboard() {
     ...(aktif ? KONTEN : []),
     ...(admin && saya.peran !== 'pr' ? LEVEL.slice(mulai) : []),
     ...(aktif && saya.peran === 'superadmin' ? ['Akun'] : []),
-    ...(aktif && ['superadmin', 'pc'].includes(saya.peran) ? ['Gambar Unggulan', 'Struktur Pengurus', 'Pesan Masuk'] : []),
+    ...(aktif && ['superadmin', 'pc'].includes(saya.peran) ? ['Gambar Unggulan', 'Struktur Pengurus', 'Pesan Masuk', 'Pengajuan SK'] : []),
     ...(aktif ? ['Pengaturan'] : [])]
   const antrean = akun.filter(a => a.status === 'menunggu' && a.id !== saya.id)
   const daftarUnit = unit.filter(u => u.tingkat === menu && di(u.induk_id))
@@ -98,7 +99,7 @@ export default function Dashboard() {
     ['Account', UserCog, 'from-fuchsia-500 to-pink-500', ['Akun']],
     ['Database', Database, 'from-sky-500 to-cyan-500', LEVEL],
     ['Web Content', Globe, 'from-emerald-500 to-teal-500', ['Kabar Pergerakan', 'Opini Kader', 'Gambar Unggulan', 'Struktur Pengurus', 'Pesan Masuk']],
-    ['Activity', Activity, 'from-violet-500 to-purple-500', ['Class', 'Sertifikat']],
+    ['Activity', Activity, 'from-violet-500 to-purple-500', ['Class', 'Sertifikat', 'Pengajuan SK']],
   ].map(([n, I, w, isi]) => [n, I, w, isi.filter(m => menus.includes(m))]).filter(g => g[3].length)
   const label = m => LEVEL.includes(m) ? `Data ${m}` : m === 'Dashboard' ? 'Overview' : m === 'Akun' ? 'Kelola Akun' : m
   const judul = m => m === 'Dashboard' ? `Dashboard ${PC}` : label(m)
@@ -221,6 +222,7 @@ export default function Dashboard() {
           </div>
         )}
         {menu === 'Dashboard' && admin && <Grafik unit={unit} akun={akun} di={di} />}
+        {menu === 'Pengajuan SK' && <SK nama={nama} />}
         {menu === 'Gambar Unggulan' && <Unggulan />}
 
         {menu === 'Dashboard' && ['baru', 'ditolak'].includes(saya.status) && (

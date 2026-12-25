@@ -70,6 +70,12 @@ export default function Page() {
           </div>
         </section>
 
+        <section className="flex flex-wrap items-center gap-5 rounded-3xl border border-slate-200 bg-[#fff] p-8">
+          <div className="min-w-[240px] flex-1"><p className="text-sm text-[#92400e]">— Layanan Komisariat</p><h2 className={judul}>Permohonan SK</h2><p className="mt-2 text-slate-600">Ajukan Surat Keputusan Pengurus Komisariat dan pantau statusnya secara daring.</p></div>
+          <Link href="/sk" className="rounded-full bg-[#f59e0b] px-6 py-3 font-semibold text-[#0f172a]">Pengajuan Baru</Link>
+          <Link href="/sk/status" className="rounded-full border border-[#1e3a8a] px-6 py-3 font-semibold text-[#1e3a8a]">Cek Status</Link>
+        </section>
+
         <section className="rounded-3xl bg-[#0f1f4d] p-8 text-white md:p-12">
           <h2 className="font-serif text-3xl font-bold">Jadilah <span className="text-[#f59e0b]">Kader PMII</span></h2>
           <p className="mt-2 max-w-md text-blue-100">Daftarkan diri, pilih komisariat Anda, dan ikuti kelas kaderisasi.</p>
