@@ -1,4 +1,5 @@
 'use client'
+import { kabari } from '@/lib/umpan'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import Modal, { Tabel, Bar, Hapus, Aksi, input, utama, biasa } from '@/components/Modal'
@@ -12,7 +13,7 @@ function useData(tabel, kolom) {
   useEffect(() => { muat() }, [muat])
   const jalankan = async permintaan => {
     const { error } = await permintaan
-    if (error) alert(error.message)
+    if (error) kabari(error.message)
     muat()
     return !error
   }
@@ -63,7 +64,6 @@ export function Kelas({ saya, di }) {
             </tr>
           )
         })}
-        {data.length === 0 && <tr><td colSpan={5} className="text-center text-white/50">Belum ada kelas</td></tr>}
       </Tabel>
       {buang && <Hapus apa={buang.judul} tutup={() => setBuang(null)} ya={async () => { await jalankan(supabase.from('kelas').delete().eq('id', buang.id)); setBuang(null) }} />}
     </>
@@ -130,7 +130,6 @@ export function Sertifikat({ saya, akun }) {
             </td>
           </tr>
         ))}
-        {data.length === 0 && <tr><td colSpan={5} className="text-center text-white/50">Belum ada sertifikat</td></tr>}
       </Tabel>
       {buang && <Hapus apa={`${buang.judul} (${buang.nama})`} tutup={() => setBuang(null)} ya={async () => { await jalankan(supabase.from('sertifikat').delete().eq('id', buang.id)); setBuang(null) }} />}
     </>

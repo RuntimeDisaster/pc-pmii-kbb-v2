@@ -1,4 +1,5 @@
 'use client'
+import { kabari } from '@/lib/umpan'
 import { useCallback, useEffect, useState } from 'react'
 import { Download, FileText, Pencil, Plus, Trash2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -24,16 +25,16 @@ export default function Unit({ tingkat, daftar, induk, nama, muat, oleh }) {
     const hasil = id
       ? await supabase.from('unit').update({ nama: n }).eq('id', id)
       : await supabase.from('unit').insert({ tingkat, nama: n, induk_id: i || null }).select('id').single()
-    if (hasil.error) return alert(hasil.error.message)
+    if (hasil.error) return kabari(hasil.error.message)
     id = id || hasil.data.id
     const { error } = await supabase.from('unit_info').upsert({ unit_id: id, ...isi, aktif: aktif === 'ya' })
-    if (error) alert(error.message)
+    if (error) kabari(error.message)
     setForm(null); muat(); muatInfo()
   }
 
   async function buang() {
     const { error } = await supabase.from('unit').delete().eq('id', hapus.id)
-    if (error) alert('Tidak bisa dihapus. Pindahkan dulu anggota atau unit di bawahnya.')
+    if (error) kabari('Tidak bisa dihapus. Pindahkan dulu anggota atau unit di bawahnya.')
     setHapus(null); muat()
   }
 
@@ -70,7 +71,6 @@ export default function Unit({ tingkat, daftar, induk, nama, muat, oleh }) {
             </td>
           </tr>
         ))}
-        {daftar.length === 0 && <tr><td colSpan={6} className="text-center text-white/50">Belum ada data</td></tr>}
       </Tabel>
       {form && (
         <Modal judul={`${form.id ? 'Edit' : 'Tambah'} ${tingkat}`} tutup={() => setForm(null)}>

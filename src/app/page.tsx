@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { Kerangka, Kosong } from '@/components/Keadaan'
 import { ArrowLeft, ArrowRight, CalendarDays, GraduationCap, Images, Newspaper, PenLine, Users } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { Kepala, Kaki } from '@/components/Kepala'
@@ -9,7 +10,7 @@ const judul = 'font-serif text-3xl font-bold text-[#0f1f4d]'
 
 export default function Page() {
   const [slide, setSlide] = useState<any[]>([])
-  const [tulisan, setTulisan] = useState<any[]>([])
+  const [tulisan, setTulisan] = useState<any[] | null>(null)
   const [i, setI] = useState(0)
 
   useEffect(() => {
@@ -57,9 +58,10 @@ export default function Page() {
 
         <section>
           <div className="flex items-end justify-between"><div><p className="text-sm text-[#b45309]">— Terbaru</p><h2 className={judul}>Kabar dan Opini</h2></div><Link href="/kabar" className="flex items-center gap-1 text-sm font-semibold text-[#b45309]">Lihat semua <ArrowRight className="h-4 w-4" /></Link></div>
-          {tulisan.length === 0 && <p className="mt-4 text-slate-500">Belum ada tulisan.</p>}
+          {tulisan === null && <div className="mt-5"><Kerangka tinggi="h-40" /></div>}
+          {tulisan?.length === 0 && <Kosong teks="Belum ada tulisan" bantuan="Kabar dan opini terbaru akan tampil di sini." />}
           <div className="mt-5 grid gap-4 md:grid-cols-3">
-            {tulisan.map(t => (
+            {tulisan?.map(t => (
               <Link key={t.id} href={`/baca/${t.id}`} className="overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-1 hover:shadow-lg">
                 {t.gambar ? <img src={t.gambar} alt="" className="h-44 w-full object-cover" /> : <div className="h-44 bg-gradient-to-br from-[#e8edfb] to-[#fef3c7]" />}
                 <div className="p-4"><p className="text-xs text-slate-500">{t.dibuat.slice(0, 10)} · {t.kategori || t.jenis}</p><h3 className="mt-1 font-serif text-lg font-bold">{t.judul}</h3><p className="mt-1 line-clamp-2 text-sm text-slate-600">{t.isi}</p></div>

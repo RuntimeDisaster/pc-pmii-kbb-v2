@@ -1,4 +1,5 @@
 'use client'
+import { kabari } from '@/lib/umpan'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import Pengaturan from '@/components/Pengaturan'
@@ -9,6 +10,7 @@ import Akun from '@/components/Akun'
 import Ringkasan, { WARNA } from '@/components/Ringkasan'
 import Grafik from '@/components/Grafik'
 import Unggulan from '@/components/Unggulan'
+import { Kerangka } from '@/components/Keadaan'
 import Pesan from '@/components/Pesan'
 import Tulisan from '@/components/Tulisan'
 import { Kelas, Sertifikat } from '@/components/Kegiatan'
@@ -33,6 +35,7 @@ export default function Dashboard() {
   const [laci, setLaci] = useState(null)
   const [malam, setMalam] = useState(false)
   const [notif, setNotif] = useState(false)
+  const [gagal, setGagal] = useState(false)
   useEffect(() => { try { setMalam(localStorage.getItem('malam') === '1') } catch {} }, [])
   useEffect(() => {
     document.documentElement.classList.toggle('malam', malam)
@@ -52,7 +55,7 @@ export default function Dashboard() {
       supabase.from('unit').select('*').order('nama'),
       supabase.from('profil').select('*').order('nama'),
     ])
-    if (p.error) return alert(p.error.message)
+    if (p.error) return setGagal(true)
     const t = await supabase.from('tulisan').select('id', { count: 'exact', head: true }).eq('jenis', 'berita')
     setBerita(t.count || 0)
     setSaya(p.data); setUnit(u.data || []); setAkun(a.data || [])
@@ -61,11 +64,17 @@ export default function Dashboard() {
 
   async function jalankan(permintaan) {
     const { error } = await permintaan
-    if (error) alert(error.message)
+    if (error) kabari(error.message)
     muat()
   }
 
-  if (!saya) return <main className="p-8 text-white">Memuat…</main>
+  if (!saya) return (
+    <main className="terang min-h-screen p-6 md:p-10">
+      {gagal
+        ? <div role="alert" className="mx-auto max-w-sm space-y-3 pt-20 text-center"><p className="text-lg font-semibold">Dashboard gagal dimuat</p><p className="text-sm">Periksa koneksi internet, lalu coba lagi.</p><button className="rounded-full bg-[#1e3a8a] px-6 py-3 font-semibold text-[#fff]" onClick={() => location.reload()}>Coba lagi</button></div>
+        : <div className="mx-auto max-w-7xl space-y-6"><Kerangka jumlah={1} tinggi="h-14" /><Kerangka jumlah={1} tinggi="h-32" /><Kerangka jumlah={3} /></div>}
+    </main>
+  )
   const nama = id => unit.find(u => u.id === id)?.nama || '-'
   const aktif = saya.status === 'disetujui'
   const admin = aktif && saya.peran !== 'kader'
@@ -197,7 +206,7 @@ export default function Dashboard() {
           </div>
         </header>
 
-      <main key={menu} className="mx-auto max-w-7xl space-y-5 p-4 pb-28 md:p-8 md:pb-28 lg:pb-8">
+      <main key={menu} className="mx-auto max-w-7xl space-y-6 p-4 pb-32 md:p-8 md:pb-28 lg:pb-8">
         {menu === 'Dashboard' && (
           <h1 className="text-3xl font-semibold">Selamat {new Date().getHours() < 11 ? 'pagi' : new Date().getHours() < 15 ? 'siang' : new Date().getHours() < 18 ? 'sore' : 'malam'}, {saya.nama || 'Sahabat'}!</h1>
         )}

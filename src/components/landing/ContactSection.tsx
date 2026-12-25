@@ -1,4 +1,5 @@
 'use client'
+import { kabari } from '@/lib/umpan'
 
 import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
@@ -65,7 +66,7 @@ export default function ContactSection() {
     const { error } = await supabase.from('pesan').insert(formData)
     if (error) {
       setIsSubmitting(false)
-      return alert('Pesan gagal dikirim. Coba lagi.')
+      return kabari('Pesan gagal dikirim. Coba lagi.')
     }
 
     // Reset form
@@ -78,7 +79,7 @@ export default function ContactSection() {
     })
     
     setIsSubmitting(false)
-    alert('Pesan berhasil dikirim!')
+    kabari('Pesan berhasil dikirim!')
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

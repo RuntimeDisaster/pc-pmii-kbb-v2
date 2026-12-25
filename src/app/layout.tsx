@@ -1,3 +1,4 @@
+import Umpan from '@/components/Umpan'
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
@@ -45,7 +46,8 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <Umpan />
+        {children}
           <Toaster />
         </ThemeProvider>
       </body>

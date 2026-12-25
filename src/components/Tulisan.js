@@ -1,4 +1,5 @@
 'use client'
+import { kabari } from '@/lib/umpan'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { unggah } from '@/lib/unggah'
@@ -22,7 +23,7 @@ export default function Tulisan({ opini, saya }) {
 
   async function jalankan(permintaan) {
     const { error } = await permintaan
-    if (error) alert(error.message)
+    if (error) kabari(error.message)
     muat()
     return !error
   }

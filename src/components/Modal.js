@@ -1,4 +1,7 @@
 'use client'
+import { Children, useSyncExternalStore } from 'react'
+import { ambilSibuk, langganan } from '@/lib/umpan'
+import { Kerangka, Kosong } from '@/components/Keadaan'
 import { createPortal } from 'react-dom'
 import { Pencil, Trash2, X } from 'lucide-react'
 
@@ -17,11 +20,14 @@ export default function Modal({ judul, tutup, children }) {
 }
 
 export function Tabel({ kepala, children }) {
+  const sibuk = useSyncExternalStore(langganan, ambilSibuk, () => 0)
   return (
     <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#1e293b]/50">
       <table className="w-full text-left text-sm [&_td]:p-4 [&_th]:p-4 [&_tbody_tr]:border-t [&_tbody_tr]:border-white/5 [&_tbody_tr:hover]:bg-white/5">
         <thead className="bg-white/5 text-white/60"><tr>{kepala.map(k => <th key={k}>{k}</th>)}</tr></thead>
-        <tbody>{children}</tbody>
+        <tbody>
+          {Children.toArray(children).length ? children : <tr><td colSpan={kepala.length}>{sibuk ? <Kerangka jumlah={3} tinggi="h-10" /> : <Kosong />}</td></tr>}
+        </tbody>
       </table>
     </div>
   )

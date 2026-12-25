@@ -403,3 +403,19 @@ html.malam .terang [class*="text-slate"] { color: #a5b4cf !important }
 html.malam .terang [class*="hover:bg-slate"]:hover { background: rgb(255 255 255 / .08) !important }
 html:not(.malam) .terang thead { background: #e8edfb }
 .terang table tbody tr:nth-child(even) { background: rgb(30 58 138 / .04) }
+
+/* aksesibilitas, jarak, dan interaksi halus */
+:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px }
+a, button { transition: background-color .2s, color .2s, box-shadow .2s, transform .2s, opacity .2s }
+button:disabled { cursor: not-allowed; opacity: .55 }
+.terang main button, .terang input, .terang select { min-height: 42px }
+.terang main td button { min-width: 42px }
+.terang main a:hover, .terang main button:not(:disabled):hover { transform: translateY(-1px) }
+/* warna teks cukup kontras di latar terang (WCAG AA) */
+html:not(.malam) .terang [class*="text-[#f59e0b]"]:not([class*="bg-[#0f1f4d]"] *), html:not(.malam) .terang .text-amber-400 { color: #92400e !important }
+html:not(.malam) .terang .text-emerald-400 { color: #047857 !important }
+html:not(.malam) .terang .text-red-400, html:not(.malam) .terang .text-red-500 { color: #b91c1c !important }
+html:not(.malam) .terang .text-fuchsia-400 { color: #a21caf !important }
+html:not(.malam) .terang .text-sky-400 { color: #0369a1 !important }
+html:not(.malam) .terang .text-rose-400 { color: #be123c !important }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important } }

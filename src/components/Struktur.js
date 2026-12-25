@@ -1,4 +1,5 @@
 'use client'
+import { kabari } from '@/lib/umpan'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { unggah } from '@/lib/unggah'
@@ -25,7 +26,7 @@ export default function Struktur() {
     }
     const t = supabase.from('struktur')
     const { error } = await (edit.id ? t.update(isi).eq('id', edit.id) : t.insert(isi))
-    if (error) return alert(error.message)
+    if (error) return kabari(error.message)
     setEdit(null); muat()
   }
 
@@ -49,9 +50,8 @@ export default function Struktur() {
         {data.map(x => (
           <tr key={x.id}><td>{x.urutan}</td><td className="font-semibold">{x.nama}</td><td>{x.jabatan}</td><td><Aksi ubah={() => setEdit(x)} hapus={() => setBuang(x)} /></td></tr>
         ))}
-        {data.length === 0 && <tr><td colSpan={4} className="text-center text-white/50">Belum ada data</td></tr>}
       </Tabel>
-      {buang && <Hapus apa={buang.nama} tutup={() => setBuang(null)} ya={async () => { const { error } = await supabase.from('struktur').delete().eq('id', buang.id); if (error) alert(error.message); setBuang(null); muat() }} />}
+      {buang && <Hapus apa={buang.nama} tutup={() => setBuang(null)} ya={async () => { const { error } = await supabase.from('struktur').delete().eq('id', buang.id); if (error) kabari(error.message); setBuang(null); muat() }} />}
     </>
   )
 }

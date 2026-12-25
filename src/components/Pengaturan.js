@@ -1,4 +1,5 @@
 'use client'
+import { kabari } from '@/lib/umpan'
 import { supabase } from '@/lib/supabase'
 
 const input = 'w-full rounded-lg bg-white px-3 py-2 text-slate-900'
@@ -10,7 +11,7 @@ export default function Pengaturan({ saya, muat }) {
     e.preventDefault()
     const f = Object.fromEntries(new FormData(e.target))
     const { error } = await supabase.rpc('ubah_profil', { p_nama: f.nama, p_hp: f.hp })
-    alert(error ? error.message : 'Profil disimpan')
+    if (error) kabari(error.message)
     muat()
   }
 
@@ -18,9 +19,9 @@ export default function Pengaturan({ saya, muat }) {
     e.preventDefault()
     const form = e.target
     const f = Object.fromEntries(new FormData(form))
-    if (f.baru !== f.ulang) return alert('Kata sandi tidak sama')
+    if (f.baru !== f.ulang) return kabari('Kata sandi tidak sama')
     const { error } = await supabase.auth.updateUser({ password: f.baru })
-    alert(error ? error.message : 'Kata sandi diganti')
+    kabari(error ? error.message : 'Kata sandi diganti', error ? 'gagal' : 'sukses')
     if (!error) form.reset()
   }
 

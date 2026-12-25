@@ -1,4 +1,5 @@
 'use client'
+import { kabari } from '@/lib/umpan'
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowDown, ArrowUp } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -14,13 +15,13 @@ export default function Unggulan() {
     setData(data || [])
   }, [])
   useEffect(() => { muat() }, [muat])
-  const cek = ({ error }) => { if (error) alert(error.message) }
+  const cek = ({ error }) => { if (error) kabari(error.message) }
 
   async function simpan(e) {
     e.preventDefault()
     const f = new FormData(e.target)
     const gambar = await unggah(f.get('gambar'))
-    if (!gambar && !edit.id) return alert('Pilih gambar')
+    if (!gambar && !edit.id) return kabari('Pilih gambar')
     const isi = { judul: f.get('judul'), teks: f.get('teks'), tautan: f.get('tautan'), ...(gambar && { gambar_url: gambar }) }
     const t = supabase.from('unggulan')
     cek(await (edit.id ? t.update(isi).eq('id', edit.id) : t.insert({ ...isi, urutan: data.length + 1 })))
@@ -49,7 +50,6 @@ export default function Unggulan() {
             <td><Aksi ubah={() => setEdit(x)} hapus={() => setBuang(x)} /></td>
           </tr>
         ))}
-        {data.length === 0 && <tr><td colSpan={4} className="text-center">Belum ada gambar</td></tr>}
       </Tabel>
       {edit && (
         <Modal judul="Gambar unggulan" tutup={() => setEdit(null)}>

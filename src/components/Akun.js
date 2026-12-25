@@ -1,4 +1,5 @@
 'use client'
+import { kabari } from '@/lib/umpan'
 import { useState } from 'react'
 import { Pencil } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
@@ -11,7 +12,7 @@ export default function Akun({ akun, unit, nama, muat }) {
     e.preventDefault()
     const f = Object.fromEntries(new FormData(e.target))
     const { error } = await supabase.rpc('atur_akun', { p_id: a.id, p_peran: f.peran, p_status: f.status, p_unit: f.unit || null })
-    if (error) return alert(error.message)
+    if (error) return kabari(error.message)
     setA(null); muat()
   }
 

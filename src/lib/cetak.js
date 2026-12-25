@@ -1,9 +1,10 @@
+import { kabari } from '@/lib/umpan'
 const aman = x => String(x ?? '-').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 
 // membuka jendela baru berisi laporan resmi, lalu memanggil dialog cetak / Simpan sebagai PDF
 export function cetak({ judul, kolom, baris, oleh }) {
   const w = window.open('', '_blank')
-  if (!w) return alert('Izinkan pop-up untuk mencetak.')
+  if (!w) return kabari('Izinkan pop-up untuk mencetak.')
   const kini = new Date()
   const tanggal = kini.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
   w.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>${aman(judul)}</title><style>
