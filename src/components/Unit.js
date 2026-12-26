@@ -48,7 +48,7 @@ export default function Unit({ tingkat, daftar, induk, nama, muat, oleh }) {
     a.click()
   }
 
-  const isian = (k, label) => <label className="block text-xs text-white/60">{label}<input name={k} defaultValue={info[form.id]?.[k] || ''} className={input} /></label>
+  const isian = (k, label) => <label className="block text-xs text-slate-600 dark:text-slate-300">{label}<input name={k} defaultValue={info[form.id]?.[k] || ''} className={input} /></label>
 
   return (
     <>
@@ -64,10 +64,10 @@ export default function Unit({ tingkat, daftar, induk, nama, muat, oleh }) {
             <td>{info[u.id]?.lembaga || '-'}</td>
             <td>{nama(u.induk_id)}</td>
             <td>{info[u.id]?.ketua || '-'}</td>
-            <td><span className={`rounded-full px-2 py-1 text-xs ${info[u.id]?.aktif === false ? 'bg-red-500/15 text-red-400' : 'bg-emerald-500/15 text-emerald-400'}`}>{info[u.id]?.aktif === false ? 'Tidak aktif' : 'Aktif'}</span></td>
+            <td><span className={`rounded-full px-2 py-1 text-xs ${info[u.id]?.aktif === false ? 'bg-red-500/15 text-red-700 dark:text-red-400' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'}`}>{info[u.id]?.aktif === false ? 'Tidak aktif' : 'Aktif'}</span></td>
             <td className="whitespace-nowrap">
               <button aria-label="Ubah" className="p-2" onClick={() => setForm(u)}><Pencil className="h-4 w-4" /></button>
-              <button aria-label="Hapus" className="p-2 text-red-400" onClick={() => setHapus(u)}><Trash2 className="h-4 w-4" /></button>
+              <button aria-label="Hapus" className="p-2 text-red-700 dark:text-red-400" onClick={() => setHapus(u)}><Trash2 className="h-4 w-4" /></button>
             </td>
           </tr>
         ))}
@@ -75,7 +75,7 @@ export default function Unit({ tingkat, daftar, induk, nama, muat, oleh }) {
       {form && (
         <Modal judul={`${form.id ? 'Edit' : 'Tambah'} ${tingkat}`} tutup={() => setForm(null)}>
           <form onSubmit={simpan} className="grid gap-3">
-            <label className="block text-xs text-white/60">Nama<input name="nama" required defaultValue={form.nama} className={input} /></label>
+            <label className="block text-xs text-slate-600 dark:text-slate-300">Nama<input name="nama" required defaultValue={form.nama} className={input} /></label>
             {!form.id && tingkat !== 'PB' && <select name="induk" required className={input}><option value="">Pilih induk</option>{induk.map(u => <option key={u.id} value={u.id}>{u.nama}</option>)}</select>}
             {isian('lembaga', lembaga)}
             {isian('alamat', 'Alamat')}
@@ -89,8 +89,8 @@ export default function Unit({ tingkat, daftar, induk, nama, muat, oleh }) {
       )}
       {hapus && (
         <Modal judul="Hapus data" tutup={() => setHapus(null)}>
-          <p className="mb-4 text-sm">Yakin ingin menghapus <b className="text-[#f59e0b]">{hapus.nama}</b>? Tidak bisa dibatalkan.</p>
-          <div className="flex justify-end gap-2"><button className={biasa} onClick={() => setHapus(null)}>Batal</button><button className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold" onClick={buang}>Hapus</button></div>
+          <p className="mb-4 text-sm">Yakin ingin menghapus <b className="text-amber-700 dark:text-amber-400">{hapus.nama}</b>? Tidak bisa dibatalkan.</p>
+          <div className="flex justify-end gap-2"><button className={biasa} onClick={() => setHapus(null)}>Batal</button><button className="rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white" onClick={buang}>Hapus</button></div>
         </Modal>
       )}
     </>

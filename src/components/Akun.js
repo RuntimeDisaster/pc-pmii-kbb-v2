@@ -21,7 +21,7 @@ export default function Akun({ akun, unit, nama, muat }) {
       <Tabel kepala={['Nama', 'Email', 'Peran', 'Unit', 'Status', 'Aksi']}>
         {akun.map(x => (
           <tr key={x.id}>
-            <td className="font-semibold">{x.nama || '-'}</td><td>{x.email}</td><td className="uppercase text-[#f59e0b]">{x.peran}</td><td>{nama(x.unit_id)}</td><td>{x.status}</td>
+            <td className="font-semibold">{x.nama || '-'}</td><td>{x.email}</td><td className="uppercase text-amber-700 dark:text-amber-400">{x.peran}</td><td>{nama(x.unit_id)}</td><td>{x.status}</td>
             <td><button aria-label="Ubah" className="p-2" onClick={() => setA(x)}><Pencil className="h-4 w-4" /></button></td>
           </tr>
         ))}

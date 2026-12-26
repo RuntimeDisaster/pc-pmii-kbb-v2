@@ -6,7 +6,7 @@ import { BERKAS, STATUS_SK } from '@/lib/berkas-sk'
 import { Kerangka } from '@/components/Keadaan'
 import { input, utama } from '@/components/Modal'
 
-const kartu = 'rounded-2xl border border-white/10 bg-white/5 p-5'
+const kartu = 'rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 p-5'
 
 export default function AjukanSK({ komisariat }) {
   const [riwayat, setRiwayat] = useState(null)
@@ -68,9 +68,9 @@ export default function AjukanSK({ komisariat }) {
           <label className="block text-sm font-medium">Nama Lengkap Pemohon *<input name="nama" required minLength={3} maxLength={100} className={input} /></label>
           <label className="block text-sm font-medium">Nomor WhatsApp Aktif *<input name="hp" required inputMode="numeric" pattern="08[0-9]{8,12}" placeholder="08xxxxxxxxxx" className={input} /><small className="font-normal">10–14 digit, diawali 08.</small></label>
           <p className="text-sm font-bold">{siap} / {BERKAS.length} Berkas Siap</p>
-          <div className="h-2 rounded-full bg-slate-400/30"><div className="h-2 rounded-full bg-emerald-600 transition-all" style={{ width: `${siap * 10}%` }} /></div>
+          <div className="h-2 rounded-full bg-slate-400/30"><div className="h-2 rounded-full bg-emerald-600 transition-all text-white" style={{ width: `${siap * 10}%` }} /></div>
             {BERKAS.map(([k, t]) => (
-              <label key={k} className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 focus-within:ring-2 focus-within:ring-blue-500 ${berkas[k] ? 'border-emerald-500' : 'border-slate-200'}`}>
+              <label key={k} className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 focus-within:ring-2 focus-within:ring-blue-500 ${berkas[k] ? 'border-emerald-500' : 'border-slate-200 dark:border-white/10'}`}>
                 {berkas[k] ? <CheckCircle2 className="h-6 w-6 shrink-0 text-emerald-600" /> : <FileUp className="h-6 w-6 shrink-0" />}
                 <span className="min-w-0 flex-1 text-sm font-medium">{t} *<small className="block truncate font-normal">{berkas[k]?.name || 'Belum ada file dipilih'}</small></span>
                 <span className="rounded-full border border-slate-300 px-3 py-1 text-xs font-semibold">Pilih File</span>

@@ -2,8 +2,8 @@
 import { Bar, BarChart, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Tabel } from '@/components/Modal'
 
-const WARNA = ['#1e3a8a', '#f59e0b', '#60a5fa', '#cbd5e1']
-const kartu = 'rounded-3xl border border-slate-200 bg-white p-5'
+const WARNA = ['#2563eb', '#f59e0b', '#60a5fa', '#cbd5e1']
+const kartu = 'rounded-3xl border border-slate-200 dark:border-white/10 bg-white p-5'
 
 export default function Grafik({ unit, akun, di }) {
   const baris = unit.filter(u => u.tingkat === 'PK' && di(u.id)).map(k => {
@@ -19,7 +19,7 @@ export default function Grafik({ unit, akun, di }) {
         <div className={`${kartu} lg:col-span-2`}>
           <p className="mb-3 font-semibold">Kader per Komisariat</p>
           <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={baris}><XAxis dataKey="nama" fontSize={11} /><YAxis allowDecimals={false} fontSize={11} width={28} /><Tooltip /><Bar dataKey="kader" fill="#1e3a8a" radius={[8, 8, 0, 0]} maxBarSize={48} /></BarChart>
+            <BarChart data={baris}><XAxis dataKey="nama" fontSize={11} stroke="#64748b" /><YAxis allowDecimals={false} fontSize={11} stroke="#64748b" width={28} /><Tooltip /><Bar dataKey="kader" fill="#3b82f6" radius={[8, 8, 0, 0]} maxBarSize={48} /></BarChart>
           </ResponsiveContainer>
         </div>
         <div className={kartu}>

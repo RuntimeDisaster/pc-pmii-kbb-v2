@@ -54,9 +54,9 @@ export function Kelas({ saya, di }) {
           const kelola = admin && di(k.unit_id)
           return (
             <tr key={k.id}>
-              <td className="font-semibold">{k.judul}<small className="block font-normal text-white/50">{k.deskripsi}</small></td>
+              <td className="font-semibold">{k.judul}<small className="block font-normal text-slate-600 dark:text-slate-300">{k.deskripsi}</small></td>
               <td>{k.tanggal || '-'}</td><td>{k.lokasi || '-'}</td>
-              <td>{kelola ? <>{k.peserta.length}<small className="block text-white/50">{k.peserta.map(p => p.nama).join(', ')}</small></> : ikut ? 'Terdaftar' : '-'}</td>
+              <td>{kelola ? <>{k.peserta.length}<small className="block text-slate-600 dark:text-slate-300">{k.peserta.map(p => p.nama).join(', ')}</small></> : ikut ? 'Terdaftar' : '-'}</td>
               <td className="whitespace-nowrap">
                 <button className={ikut ? biasa : utama} onClick={() => jalankan(ikut ? supabase.from('peserta').delete().eq('kelas_id', k.id).eq('user_id', saya.id) : supabase.from('peserta').insert({ kelas_id: k.id }))}>{ikut ? 'Batal ikut' : 'Gabung'}</button>
                 {kelola && <Aksi ubah={() => setEdit(k)} hapus={() => setBuang(k)} />}

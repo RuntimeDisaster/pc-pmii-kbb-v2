@@ -71,7 +71,7 @@ export default function Tulisan({ opini, saya }) {
         {data.map(t => (
           <tr key={t.id}>
             <td className="font-semibold">{t.judul}</td><td>{t.kategori || t.jenis}</td><td>{t.penulis_nama}</td>
-            <td><span className={`rounded-full px-2 py-1 text-xs ${t.status === 'disetujui' ? 'bg-emerald-500/15 text-emerald-400' : t.status === 'ditolak' ? 'bg-red-500/15 text-red-400' : 'bg-amber-500/15 text-amber-400'}`}>{t.status}</span></td>
+            <td><span className={`rounded-full px-2 py-1 text-xs ${t.status === 'disetujui' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400' : t.status === 'ditolak' ? 'bg-red-500/15 text-red-700 dark:text-red-400' : 'bg-amber-500/15 text-amber-400'}`}>{t.status}</span></td>
             <td className="space-x-2 whitespace-nowrap">
               {bisaSetujui && t.status !== 'disetujui' && <button className={utama} onClick={() => jalankan(supabase.from('tulisan').update({ status: 'disetujui' }).eq('id', t.id))}>Setujui</button>}
               {bisaSetujui && t.status !== 'ditolak' && <button className={biasa} onClick={() => jalankan(supabase.from('tulisan').update({ status: 'ditolak' }).eq('id', t.id))}>Tolak</button>}
