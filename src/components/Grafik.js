@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase'
 const kartu = 'rounded-3xl p-5 shadow-lg transition hover:-translate-y-1'
 const WARNA = ['#ffffff', '#7c2d12', '#fed7aa', '#431407']
 
-export default function Grafik({ unit, akun, di, antrean, putuskan, nama, pilih }) {
+export default function Grafik({ unit, akun, di, antrean, putuskan, nama, pilih, kelola }) {
   const [hari, setHari] = useState(7)
   const [tulisan, setTulisan] = useState([])
   useEffect(() => { supabase.from('tulisan').select('dibuat, status').order('dibuat', { ascending: false }).limit(1000).then(({ data }) => setTulisan(data || [])) }, [])
@@ -40,7 +40,7 @@ export default function Grafik({ unit, akun, di, antrean, putuskan, nama, pilih 
         <p className="text-sm font-semibold">Struktur</p>
         <p className="text-3xl font-bold">{pk.length} <span className="text-xs font-normal">komisariat</span></p>
         <p className="text-3xl font-bold">{pk.reduce((a, b) => a + b.rayon, 0)} <span className="text-xs font-normal">rayon</span></p>
-        <button className="mt-4 rounded-full bg-white px-4 py-2 text-xs font-bold text-emerald-950" onClick={() => pilih('PK')}>Lihat data</button>
+        {kelola.length > 0 && <button className="mt-4 rounded-full bg-white px-4 py-2 text-xs font-bold text-emerald-950" onClick={() => pilih(kelola.includes('PK') ? 'PK' : kelola[0])}>Kelola {kelola.includes('PK') ? 'PK' : kelola[0]}</button>}
       </section>
       <section className={`${kartu} bg-white/80 md:col-span-2 xl:col-span-3 dark:bg-white/5`}>
         <p className="mb-3 text-sm font-semibold">Menunggu Anda ({antrean.length})</p>

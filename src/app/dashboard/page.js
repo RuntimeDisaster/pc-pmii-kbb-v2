@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Award, Bell, Building2, FileCheck2, Image as ImageIcon, Landmark, LayoutGrid, LogOut, Mail, Map, MapPin, Moon, Network, Newspaper, PenSquare, School, Settings, Sun, User, UserCog } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { LEVEL, tingkatKelola, unitKelola, indukPilihan } from '@/lib/akses'
 import { kabari } from '@/lib/umpan'
 import { Kerangka } from '@/components/Keadaan'
 import Samping, { kaca } from '@/components/Samping'
@@ -18,7 +19,6 @@ import AjukanSK from '@/components/AjukanSK'
 import Pengaturan from '@/components/Pengaturan'
 import { Sertifikat } from '@/components/Kegiatan'
 
-const LEVEL = ['PB', 'PKC', 'PC', 'PK', 'PR']
 const IKON = { Dashboard: LayoutGrid, Akun: UserCog, PB: Landmark, PKC: Map, PC: Building2, PK: School, PR: MapPin, 'Kabar Pergerakan': Newspaper, 'Opini Kader': PenSquare, 'Gambar Unggulan': ImageIcon, 'Struktur Pengurus': Network, 'Pesan Masuk': Mail, Sertifikat: Award, 'Pengajuan SK': FileCheck2, Pengaturan: Settings }
 const BULAT = ['bg-blue-600', 'bg-white !text-rose-600', 'bg-orange-500', 'bg-pink-600', 'bg-emerald-600', 'bg-violet-600']
 const input = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 dark:border-white/15 dark:bg-slate-900 dark:text-white'
@@ -75,26 +75,27 @@ export default function Dashboard() {
   const aktif = saya.status === 'disetujui'
   const admin = aktif && saya.peran !== 'kader'
   const di = id => saya.peran === 'superadmin' || (id && (id === saya.unit_id || di(unit.find(u => u.id === id)?.induk_id)))
-  const mulai = saya.peran === 'superadmin' ? 0 : LEVEL.indexOf(saya.peran.toUpperCase()) + 1
+  const kelola = tingkatKelola(saya)
   const pusat = aktif && ['superadmin', 'pc'].includes(saya.peran)
   const grup = [
     ['Utama', LayoutGrid, 'bg-blue-600', ['Dashboard', ...(aktif && saya.peran === 'superadmin' ? ['Akun'] : [])]],
-    ['Database', School, 'bg-sky-600', admin && saya.peran !== 'pr' ? LEVEL.slice(mulai) : []],
+    ['Database', School, 'bg-sky-600', kelola],
     ['Konten', Newspaper, 'bg-pink-600', [...(aktif ? ['Kabar Pergerakan', 'Opini Kader'] : []), ...(pusat ? ['Gambar Unggulan', 'Struktur Pengurus', 'Pesan Masuk'] : [])]],
     ['Layanan', Award, 'bg-violet-600', [...(aktif ? ['Sertifikat'] : []), ...(pusat || (aktif && saya.peran === 'pk') ? ['Pengajuan SK'] : [])]],
   ].filter(g => g[3].length)
   const semua = grup.flatMap(g => g[3])
   const label = m => LEVEL.includes(m) ? `Data ${m}` : m === 'Akun' ? 'Kelola Akun' : m
-  const pilih = m => { setMenu(m); setLaci(null); setNotif(false); window.scrollTo({ top: 0 }) }
+  // menu di luar hak peran tidak bisa dibuka, dari tombol mana pun
+  const pilih = m => { if (!semua.includes(m) && m !== 'Pengaturan') return; setMenu(m); setLaci(null); setNotif(false); window.scrollTo({ top: 0 }) }
   const PC = saya.peran === 'superadmin' ? 'Superadmin' : saya.peran === 'kader' ? 'Kader' : saya.peran.toUpperCase()
   const antrean = admin ? akun.filter(a => a.status === 'menunggu' && a.id !== saya.id) : []
-  const daftarUnit = unit.filter(u => u.tingkat === menu && di(u.induk_id))
-  const induk = unit.filter(u => u.tingkat === LEVEL[LEVEL.indexOf(menu) - 1] && di(u.id))
+  const daftarUnit = unitKelola(saya, unit, menu)
+  const induk = indukPilihan(saya, unit, menu)
   const rayon = unit.filter(u => u.induk_id === pk && u.tingkat === 'PR')
   const putuskan = (id, ya) => jalankan(supabase.rpc('putuskan', { p_id: id, p_setuju: ya }))
   const jam = new Date().getHours()
   const Ikon = IKON[menu] || LayoutGrid
-  const dok = ['Dashboard', 'Kabar Pergerakan', 'Opini Kader', 'Sertifikat', 'PK', 'Akun'].filter(m => semua.includes(m))
+  const dok = ['Dashboard', 'Kabar Pergerakan', 'Opini Kader', 'Sertifikat', ...kelola, 'Akun'].filter(m => semua.includes(m))
   const keluar = async () => { await supabase.auth.signOut(); location.href = '/' }
   const bulat = 'rounded-full p-2.5 bg-white/70 dark:bg-white/10'
 
@@ -145,16 +146,16 @@ export default function Dashboard() {
           </form>
         )}
             {menu === 'Dashboard' && saya.status === 'menunggu' && <p className={kartu}>Pendaftaran Anda sedang menunggu persetujuan.</p>}
-            {menu === 'Dashboard' && admin && <Grafik {...{ unit, akun, di, antrean, putuskan, nama, pilih }} />}
+            {menu === 'Dashboard' && admin && <Grafik {...{ unit, akun, di, antrean, putuskan, nama, pilih, kelola }} />}
             {menu === 'Dashboard' && aktif && !admin && <Ringkasan saya={saya} grup={grup} pilih={pilih} label={label} unitKu={nama(saya.unit_id)} />}
-            {LEVEL.includes(menu) && <Unit key={menu} tingkat={menu} daftar={daftarUnit} induk={induk} nama={nama} muat={muat} oleh={`${saya.nama || saya.email} (${PC})`} />}
-            {menu === 'Akun' && <Akun akun={akun.filter(a => a.id !== saya.id)} unit={unit} nama={nama} muat={muat} />}
+            {kelola.includes(menu) && <Unit key={menu} tingkat={menu} daftar={daftarUnit} induk={induk} nama={nama} muat={muat} oleh={`${saya.nama || saya.email} (${PC})`} />}
+            {menu === 'Akun' && saya.peran === 'superadmin' && <Akun akun={akun.filter(a => a.id !== saya.id)} unit={unit} nama={nama} muat={muat} />}
             {['Kabar Pergerakan', 'Opini Kader'].includes(menu) && <Tulisan key={menu} opini={menu === 'Opini Kader'} saya={saya} />}
             {menu === 'Sertifikat' && <Sertifikat saya={saya} akun={akun} />}
-            {menu === 'Gambar Unggulan' && <Unggulan />}
-            {menu === 'Struktur Pengurus' && <Struktur />}
-            {menu === 'Pesan Masuk' && <Pesan />}
-            {menu === 'Pengajuan SK' && (saya.peran === 'pk' ? <AjukanSK komisariat={nama(saya.unit_id)} /> : <SK nama={nama} />)}
+            {pusat && menu === 'Gambar Unggulan' && <Unggulan />}
+            {pusat && menu === 'Struktur Pengurus' && <Struktur />}
+            {pusat && menu === 'Pesan Masuk' && <Pesan />}
+            {semua.includes(menu) && menu === 'Pengajuan SK' && (saya.peran === 'pk' ? <AjukanSK komisariat={nama(saya.unit_id)} /> : <SK nama={nama} />)}
             {menu === 'Pengaturan' && <Pengaturan saya={saya} muat={muat} unit={nama(saya.unit_id)} />}
           </main>
         </div>
