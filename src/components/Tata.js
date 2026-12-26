@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Calendar, Flame, Home, PenLine, Search, Tag } from 'lucide-react'
+import { ArrowRight, Calendar, Flame, PenLine, Tag } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { Kepala, Kaki } from '@/components/Kepala'
 
@@ -22,14 +22,13 @@ export function Gambar({ t, className }) {
   return t.gambar ? <img src={t.gambar} alt="" className={`object-cover ${className}`} /> : <div className={`flex items-center justify-center bg-gradient-to-br from-blue-100 to-amber-100 ${className}`}><img src="/logo-pmii.png" alt="" className="h-1/2 max-h-20 opacity-60" /></div>
 }
 
-export default function Tata({ remah, label, judul, isi, atas, semua, cari, setCari, kategori, pilihKategori, children }) {
+export default function Tata({ label, judul, isi, atas, semua, kategori, pilihKategori, children }) {
   const list = semua || []
   const jumlah = list.reduce((o, t) => { const k = t.kategori || t.jenis; o[k] = (o[k] || 0) + 1; return o }, {})
   return (
     <main className="min-h-screen bg-[#f7f8fd] text-slate-800">
       <Kepala />
       <div className="mx-auto max-w-7xl px-4 py-5">
-        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-slate-600"><Home className="h-4 w-4" /><Link href="/">Beranda</Link>/<span className="text-blue-700">{remah}</span></p>
         {atas}
         {judul && (
           <div className="py-8 text-center">
@@ -42,12 +41,6 @@ export default function Tata({ remah, label, judul, isi, atas, semua, cari, setC
         <div className="mt-4 grid gap-6 lg:grid-cols-[1fr_360px]">
           <div className="min-w-0 space-y-5">{children}</div>
           <aside className="space-y-5">
-            {setCari && (
-              <div className={`${kartu} p-5`}>
-                <h2 className="mb-3 flex items-center gap-2 font-bold text-blue-700"><Search className="h-4 w-4" />Cari Publikasi</h2>
-                <input value={cari} onChange={e => setCari(e.target.value)} placeholder="Ketik judul atau topik..." aria-label="Cari publikasi" className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900" />
-              </div>
-            )}
             {Object.keys(jumlah).length > 0 && pilihKategori && (
               <div className={`${kartu} p-5`}>
                 <h2 className="mb-3 flex items-center gap-2 font-bold text-blue-700"><Tag className="h-4 w-4" />Kanal Kategori</h2>

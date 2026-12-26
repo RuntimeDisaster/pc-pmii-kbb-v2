@@ -1,10 +1,11 @@
 'use client'
 import { useState } from 'react'
+import { Search } from 'lucide-react'
 import { useTulisan, Kartu, kartu } from '@/components/Tata'
 import Tata from '@/components/Tata'
 import { Kerangka, Kosong } from '@/components/Keadaan'
 
-export default function Publikasi({ jenis, atas, remah, label, judul, isi }) {
+export default function Publikasi({ jenis, atas, label, judul, isi }) {
   const data = useTulisan()
   const [cari, setCari] = useState('')
   const [kategori, setKategori] = useState('')
@@ -18,10 +19,13 @@ export default function Publikasi({ jenis, atas, remah, label, judul, isi }) {
   const tabs = [['', 'Semua Publikasi'], ['berita', 'Berita'], ['event', 'Event'], ['opini', 'Opini']].filter(([k]) => !k || !jenis || (jenis.length > 1 && jenis.includes(k)))
 
   return (
-    <Tata {...{ atas, remah, label, judul, isi, semua, cari, kategori }} setCari={v => { setCari(v); setHal(1) }} pilihKategori={k => { setKategori(k); setHal(1) }}>
+    <Tata {...{ atas, label, judul, isi, semua, kategori }} pilihKategori={k => { setKategori(k); setHal(1) }}>
       <div className={`${kartu} flex flex-wrap items-center gap-2 p-2`}>
         {tabs.map(([k, t]) => <button key={k} onClick={() => { setTab(k); setHal(1) }} className={`rounded-full px-4 py-2 text-sm font-bold ${tab === k ? 'bg-[#0b3a82] text-white' : 'text-slate-700 hover:bg-slate-100'}`}>{t}</button>)}
-        <span className="ml-auto px-3 text-sm text-slate-600">Menampilkan: <b className="text-blue-700">{hasil.length} publikasi</b></span>
+        <label className="relative w-full md:ml-auto md:w-60">
+          <Search className="absolute left-3 top-3 h-4 w-4 text-slate-500" />
+          <input type="search" value={cari} onChange={e => { setCari(e.target.value); setHal(1) }} placeholder="Cari publikasi..." aria-label="Cari publikasi" className="w-full rounded-full border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900" />
+        </label>
       </div>
       {data === null && <Kerangka tinggi="h-48" />}
       {data === false && <p role="alert" className="text-center font-semibold text-red-800">Publikasi gagal dimuat. Muat ulang halaman.</p>}

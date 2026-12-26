@@ -33,5 +33,5 @@ export default function Page() {
       )}
     </section>
   )
-  return <Publikasi atas={unggulan} remah="Publikasi" />
+  return <Publikasi atas={unggulan} />
 }

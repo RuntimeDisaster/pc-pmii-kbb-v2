@@ -8,7 +8,7 @@ export default function Page() {
   const data = useTulisan()
   const t = data && data.find(x => x.id === id)
   return (
-    <Tata remah={t?.judul || 'Publikasi'} semua={data || []}>
+    <Tata semua={data || []}>
       {data === null && <Kerangka tinggi="h-48" />}
       {data !== null && !t && <div className={`${kartu} text-slate-700`}><Kosong teks="Tulisan tidak ditemukan" bantuan="Mungkin sudah dihapus atau belum disetujui." /></div>}
       {t && (

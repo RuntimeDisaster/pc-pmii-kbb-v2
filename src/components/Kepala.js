@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Mail, MapPin, Menu, Phone, ShieldCheck, X } from 'lucide-react'
+import { Mail, MapPin, Menu, Phone, LogIn, UserPlus, X } from 'lucide-react'
 
 const TAUTAN = [['/', 'Beranda'], ['/kabar', 'Kabar Pergerakan'], ['/opini', 'Opini Kader'], ['/tentang', 'Tentang Kami']]
 
@@ -16,17 +16,29 @@ export function Kepala() {
         <Link href="/" className="flex flex-1 items-center gap-3">
           <img src="/logo-pmii.png" alt="Logo PMII" className="h-11" />
           <span className="leading-tight">
-            <span className="flex items-center gap-2 text-lg font-extrabold text-[#0b3a82]">PC PMII <span className="rounded-md border border-amber-300 bg-amber-100 px-2 text-[11px] font-bold text-amber-900">KBB</span></span>
-            <span className="hidden text-[10px] font-bold tracking-wide text-slate-600 sm:block">PERGERAKAN MAHASISWA ISLAM INDONESIA</span>
+            <span className="block text-lg font-extrabold text-[#0b3a82]">PC PMII</span>
+            <span className="block whitespace-nowrap text-xs font-bold text-amber-800">Kab. Bandung Barat</span>
           </span>
         </Link>
         <nav className="hidden gap-1 rounded-full border border-slate-200 bg-slate-50 p-1 lg:flex">{TAUTAN.map(item)}</nav>
-        <div className="flex flex-1 justify-end gap-2">
-          <Link href="/login" className="flex items-center gap-2 rounded-full bg-amber-400 px-4 py-2 text-sm font-bold text-slate-900 shadow"><ShieldCheck className="h-4 w-4" />Masuk</Link>
-          <button aria-label="Menu" aria-expanded={buka} onClick={() => setBuka(!buka)} className="rounded-full p-2 text-[#0b3a82] lg:hidden">{buka ? <X /> : <Menu />}</button>
+        <div className="flex flex-1 items-center justify-end gap-2">
+          <Link href="/login" className="hidden items-center gap-2 rounded-full border-2 border-[#0b3a82] px-5 py-2 text-sm font-bold text-[#0b3a82] hover:bg-[#0b3a82] hover:text-white sm:flex"><LogIn className="h-4 w-4" />Masuk</Link>
+          <Link href="/daftar" className="hidden items-center gap-2 rounded-full border-2 border-amber-400 bg-amber-400 px-5 py-2 text-sm font-bold text-slate-900 shadow-md hover:bg-amber-300 sm:flex"><UserPlus className="h-4 w-4" />Daftar</Link>
+          <button aria-label="Menu" aria-expanded={buka} onClick={() => setBuka(!buka)} className="rounded-full border border-slate-200 p-2 text-[#0b3a82] lg:hidden">{buka ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
         </div>
       </div>
-      {buka && <nav className="grid gap-1 border-t border-slate-200 p-3 lg:hidden">{TAUTAN.map(item)}</nav>}
+      {buka && (
+        <>
+          <div className="fixed inset-0 bg-slate-900/30 lg:hidden" onClick={() => setBuka(false)} />
+          <div role="dialog" aria-label="Menu" className="absolute right-3 top-full mt-2 w-64 max-w-[calc(100vw-24px)] rounded-3xl border border-slate-200 bg-white p-3 shadow-2xl animate-in fade-in zoom-in-95 lg:hidden">
+            <nav className="grid gap-1">{TAUTAN.map(item)}</nav>
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3 sm:hidden">
+              <Link href="/login" className="rounded-full border-2 border-[#0b3a82] py-2 text-center text-sm font-bold text-[#0b3a82]">Masuk</Link>
+              <Link href="/daftar" className="rounded-full border-2 border-amber-400 bg-amber-400 py-2 text-center text-sm font-bold text-slate-900">Daftar</Link>
+            </div>
+          </div>
+        </>
+      )}
     </header>
   )
 }

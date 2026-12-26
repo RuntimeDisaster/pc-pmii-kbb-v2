@@ -28,7 +28,7 @@ export default function Page() {
   }
 
   return (
-    <Tata remah="Tentang Kami" label="Profil Organisasi" judul="Tentang Kami" isi="Kepengurusan, dokumentasi kegiatan, dan kontak PC PMII Kabupaten Bandung Barat." semua={tulisan || []}>
+    <Tata label="Profil Organisasi" judul="Tentang Kami" isi="Kepengurusan, dokumentasi kegiatan, dan kontak PC PMII Kabupaten Bandung Barat." semua={tulisan || []}>
       <div className={`${kartu} flex flex-wrap gap-2 p-2`}>
         {['Struktur', 'Galeri', 'Kontak'].map(t => <button key={t} onClick={() => setTab(t)} className={`rounded-full px-5 py-2 text-sm font-bold ${tab === t ? 'bg-[#0b3a82] text-white' : 'text-slate-700 hover:bg-slate-100'}`}>{t}</button>)}
       </div>
