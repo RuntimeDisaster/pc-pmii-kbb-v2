@@ -20,7 +20,6 @@ import Pengaturan from '@/components/Pengaturan'
 import { Sertifikat } from '@/components/Kegiatan'
 
 const IKON = { Dashboard: LayoutGrid, Akun: UserCog, PB: Landmark, PKC: Map, PC: Building2, PK: School, PR: MapPin, 'Kabar Pergerakan': Newspaper, 'Opini Kader': PenSquare, 'Gambar Unggulan': ImageIcon, 'Struktur Pengurus': Network, 'Pesan Masuk': Mail, Sertifikat: Award, 'Pengajuan SK': FileCheck2, Pengaturan: Settings }
-const BULAT = ['bg-blue-600', 'bg-white !text-rose-600', 'bg-orange-500', 'bg-pink-600', 'bg-emerald-600', 'bg-violet-600']
 const input = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 dark:border-white/15 dark:bg-slate-900 dark:text-white'
 const utama = 'rounded-full bg-amber-400 px-5 py-3 text-sm font-bold text-slate-900'
 const kartu = 'rounded-3xl border border-slate-200 bg-white/80 p-5 dark:border-white/10 dark:bg-white/5'
@@ -95,7 +94,10 @@ export default function Dashboard() {
   const putuskan = (id, ya) => jalankan(supabase.rpc('putuskan', { p_id: id, p_setuju: ya }))
   const jam = new Date().getHours()
   const Ikon = IKON[menu] || LayoutGrid
-  const dok = ['Dashboard', 'Kabar Pergerakan', 'Opini Kader', 'Sertifikat', ...kelola, 'Akun'].filter(m => semua.includes(m))
+  // tombol cepat di bawah; "Lainnya" hanya berisi menu yang belum punya tombol
+  const dok = ['Dashboard', ...kelola.slice(0, 1), 'Kabar Pergerakan', 'Opini Kader', 'Sertifikat'].filter(m => semua.includes(m)).slice(0, 4)
+  const lainnya = grup.map(([n, , , isi]) => [n, isi.filter(m => !dok.includes(m))]).filter(g => g[1].length)
+  const SINGKAT = { Dashboard: 'Beranda', 'Kabar Pergerakan': 'Kabar', 'Opini Kader': 'Opini' }
   const keluar = async () => { await supabase.auth.signOut(); location.href = '/' }
   const bulat = 'rounded-full p-2.5 bg-white/70 dark:bg-white/10'
 
@@ -107,8 +109,8 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-200 via-blue-100 to-amber-100 text-slate-900 lg:flex dark:from-slate-950 dark:via-slate-900 dark:to-blue-950 dark:text-slate-100">
-      <Samping {...{ grup, menu, pilih, label, saya, malam, ganti }} ikon={IKON} lencana={{ Dashboard: antrean.length }} />
-      <div className="min-w-0 flex-1 p-3 pb-32">
+      <Samping {...{ grup, menu, pilih, label, saya, malam, ganti, keluar }} ikon={IKON} lencana={{ Dashboard: antrean.length }} />
+      <div className="min-w-0 flex-1 p-3 pb-32 lg:pb-3 lg:pl-8">
         <div className={`rounded-[28px] p-4 md:p-6 ${kaca}`}>
           <header className="mb-5 flex items-center gap-3 print:hidden">
             <span className={`hidden sm:block ${bulat}`}><Ikon className="h-5 w-5" /></span>
@@ -161,22 +163,27 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {laci && <div className="fixed inset-0 z-30 bg-black/40" onClick={() => setLaci(null)} />}
-      <nav aria-label="Dock" className="fixed inset-x-2 bottom-3 z-40 mx-auto max-w-xl print:hidden">
+      {laci && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setLaci(null)} />}
+      <nav aria-label="Navigasi bawah" className="fixed inset-x-2 bottom-3 z-40 mx-auto max-w-xl print:hidden lg:hidden">
         {laci && (
-          <div className={`mb-2 max-h-[60vh] overflow-y-auto rounded-3xl p-4 lg:hidden ${kaca}`}>
-            {(laci === 'Saya' ? [['Akun saya', , , ['Pengaturan', 'Keluar']]] : grup).map(([n, , , isi]) => (
+          <div className={`mb-2 max-h-[60vh] overflow-y-auto rounded-3xl p-4 ${kaca}`}>
+            {(laci === 'Akun' ? [['Akun saya', ['Pengaturan', 'Keluar']]] : lainnya).map(([n, isi]) => (
               <div key={n} className="mb-3"><p className="mb-2 text-xs font-bold uppercase tracking-widest">{n}</p>
                 <div className="grid grid-cols-3 gap-2">{isi.map(m => { const I = m === 'Keluar' ? LogOut : IKON[m]; return <button key={m} onClick={() => m === 'Keluar' ? keluar() : pilih(m)} className={`flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-2xl p-2 text-center text-xs font-semibold ${menu === m ? 'bg-blue-700 text-white' : 'bg-white/80 dark:bg-white/10'}`}><I className="h-5 w-5" />{label(m)}</button> })}</div>
               </div>
             ))}
           </div>
         )}
-        <div className={`flex items-center justify-center gap-2 rounded-full p-2 ${kaca}`}>
-          {dok.map((m, i) => { const I = IKON[m]; return <button key={m} aria-label={label(m)} title={label(m)} onClick={() => pilih(m)} className={`relative flex h-11 w-11 items-center justify-center rounded-full text-white shadow hover:-translate-y-2 ${BULAT[i]} ${i > 3 ? 'hidden sm:flex' : ''}`}><I className="h-5 w-5" />{menu === m && <span className="absolute -bottom-1.5 h-1 w-1 rounded-full bg-slate-900 dark:bg-white" />}</button> })}
-          <button aria-label="Semua menu" onClick={() => setLaci(laci === 'Menu' ? null : 'Menu')} className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-800 text-white lg:hidden"><LayoutGrid className="h-5 w-5" /></button>
-          <button aria-label="Akun saya" onClick={() => setLaci(laci === 'Saya' ? null : 'Saya')} className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-slate-900 lg:hidden"><User className="h-5 w-5" /></button>
-          <button aria-label="Keluar" onClick={keluar} className="hidden h-11 w-11 items-center justify-center rounded-full bg-red-600 text-white lg:flex"><LogOut className="h-5 w-5" /></button>
+        <div className={`flex justify-around rounded-full p-2 ${kaca}`}>
+          {[...dok.map(m => [m, SINGKAT[m] || label(m), IKON[m], () => pilih(m), menu === m]),
+            ...(lainnya.length ? [['lainnya', 'Lainnya', LayoutGrid, () => setLaci(laci === 'Menu' ? null : 'Menu'), laci === 'Menu' || lainnya.some(g => g[1].includes(menu))]] : []),
+            ['akun', 'Akun', User, () => setLaci(laci === 'Akun' ? null : 'Akun'), laci === 'Akun' || menu === 'Pengaturan']
+          ].map(([k, t, I, aksi, nyala]) => (
+            <button key={k} onClick={aksi} className="flex min-w-0 flex-1 flex-col items-center gap-0.5">
+              <span className={`flex h-10 w-10 items-center justify-center rounded-full ${nyala ? 'bg-blue-700 text-white' : 'bg-white/70 dark:bg-white/10'}`}><I className="h-5 w-5" /></span>
+              <span className="max-w-full truncate text-[10px] font-semibold">{t}</span>
+            </button>
+          ))}
         </div>
       </nav>
     </div>

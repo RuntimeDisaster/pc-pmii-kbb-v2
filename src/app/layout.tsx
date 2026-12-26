@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
-import { ThemeProvider } from "next-themes";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -21,7 +20,8 @@ export const metadata: Metadata = {
   keywords: ["PMII", "PMII Bandung Barat", "Pergerakan Mahasiswa Islam Indonesia", "Organisasi Mahasiswa Islam", "Kaderisasi"],
   authors: [{ name: "PC PMII Kabupaten Bandung Barat" }],
   icons: {
-    icon: "/logo.svg",
+    icon: "/logo-pmii.png",
+    apple: "/logo-pmii.png",
   },
   openGraph: {
     title: "PC PMII Kabupaten Bandung Barat",
@@ -40,16 +40,9 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${playfair.variable} font-sans antialiased bg-background text-foreground`}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <Umpan />
+        <Umpan />
         {children}
-          <Toaster />
-        </ThemeProvider>
+        <Toaster />
       </body>
     </html>
   );
