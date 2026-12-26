@@ -47,7 +47,7 @@ export default function LoginPage() {
         <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#f59e0b]/30 blur-3xl" />
         <img src="/logo-pmii.png" alt="" className="h-24 w-fit" />
         <h2 className="mt-6 font-serif text-4xl font-bold">Dzikir, Pikir,<br /><span className="text-[#f59e0b]">Amal Saleh</span></h2>
-        <p className="mt-4 max-w-sm text-blue-100">Satu akun untuk kelas, sertifikat, dan karya kader PMII Kabupaten Bandung Barat.</p>
+        <p className="mt-4 max-w-sm text-blue-100">Satu akun untuk sertifikat, dan karya kader PMII Kabupaten Bandung Barat.</p>
       </section>
       <section className="flex items-center justify-center p-5">
         <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-[#fff] p-7 shadow-xl shadow-blue-900/10">

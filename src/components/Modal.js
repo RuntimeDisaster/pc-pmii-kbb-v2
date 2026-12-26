@@ -1,5 +1,5 @@
 'use client'
-import { Children, useSyncExternalStore } from 'react'
+import { Children, useEffect, useRef, useSyncExternalStore } from 'react'
 import { ambilSibuk, langganan } from '@/lib/umpan'
 import { Kerangka, Kosong } from '@/components/Keadaan'
 import { createPortal } from 'react-dom'
@@ -10,25 +10,48 @@ export const utama = 'rounded-xl bg-[#f59e0b] px-4 py-2 text-sm font-semibold te
 export const biasa = 'rounded-xl border border-slate-200 dark:border-white/10 px-4 py-2 text-sm'
 
 export default function Modal({ judul, tutup, children }) {
+  const tutupRef = useRef(tutup)
+  tutupRef.current = tutup
+  useEffect(() => {
+    const tekan = e => e.key === 'Escape' && tutupRef.current()
+    const lama = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', tekan)
+    return () => { document.body.style.overflow = lama; window.removeEventListener('keydown', tekan) }
+  }, [])
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={tutup}>
-      <div role="dialog" aria-label={judul} className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#141d36] p-5 text-slate-900 dark:text-slate-100 shadow-2xl animate-in fade-in zoom-in-95" onClick={e => e.stopPropagation()}>
-        <div className="mb-4 flex justify-between"><h2 className="font-bold">{judul}</h2><button aria-label="Tutup" onClick={tutup}><X className="h-4 w-4" /></button></div>
-        {children}
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 backdrop-blur-sm sm:items-center sm:p-4" onClick={tutup}>
+      <div role="dialog" aria-modal="true" aria-label={judul} onClick={e => e.stopPropagation()} className="flex max-h-[90dvh] w-full max-w-lg flex-col rounded-t-[28px] border border-white/60 bg-white text-slate-900 shadow-2xl animate-in slide-in-from-bottom-8 sm:rounded-[28px] dark:border-white/10 dark:bg-slate-900 dark:text-slate-100">
+        <span className="mx-auto mt-3 h-1.5 w-10 rounded-full bg-slate-300 sm:hidden" />
+        <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-4 dark:border-white/10"><h2 className="flex-1 text-lg font-bold">{judul}</h2><button aria-label="Tutup" onClick={tutup} className="rounded-full bg-slate-100 p-2 dark:bg-white/10"><X className="h-4 w-4" /></button></div>
+        <div className="overflow-y-auto p-5 pb-[max(20px,env(safe-area-inset-bottom))] [&_button]:min-h-[44px]">{children}</div>
       </div>
     </div>, document.body)
 }
 
+// data tabel ditampilkan sebagai kartu; pemanggil tetap menulis baris <tr><td>
 export function Tabel({ kepala, children }) {
   const sibuk = useSyncExternalStore(langganan, ambilSibuk, () => 0)
+  const baris = Children.toArray(children)
+  if (!baris.length) return <div className="rounded-3xl border border-slate-200 bg-white/70 dark:border-white/10 dark:bg-white/5">{sibuk ? <div className="p-4"><Kerangka tinggi="h-10" /></div> : <Kosong />}</div>
+  const judulKe = Math.max(0, kepala.findIndex(k => !['No', 'Urutan', 'Gambar', 'Kode'].includes(k)))
   return (
-    <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#141d36]">
-      <table className="w-full text-left text-sm [&_td]:p-4 [&_th]:p-4 [&_tbody_tr]:border-t [&_tbody_tr]:border-slate-200 dark:[&_tbody_tr]:border-white/10 [&_tbody_tr:hover]:bg-blue-50 dark:[&_tbody_tr:hover]:bg-white/5">
-        <thead className="bg-slate-50 dark:bg-white/5 text-slate-600 dark:text-slate-300"><tr>{kepala.map(k => <th key={k}>{k}</th>)}</tr></thead>
-        <tbody>
-          {Children.toArray(children).length ? children : <tr><td colSpan={kepala.length}>{sibuk ? <Kerangka jumlah={3} tinggi="h-10" /> : <Kosong />}</td></tr>}
-        </tbody>
-      </table>
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {baris.map(tr => {
+        const sel = Children.toArray(tr.props.children).map(td => td.props.children)
+        const aksi = kepala.indexOf('Aksi')
+        return (
+          <article key={tr.key} className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white/80 p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-white/5">
+            <div className="text-base font-bold">{sel[judulKe]}</div>
+            <dl className="flex-1 space-y-2 text-sm">
+              {kepala.map((k, i) => i !== judulKe && i !== aksi && k !== 'No' && (
+                <div key={k} className="flex items-center justify-between gap-3"><dt className="text-slate-600 dark:text-slate-400">{k}</dt><dd className="min-w-0 break-words text-right font-medium">{sel[i]}</dd></div>
+              ))}
+            </dl>
+            {aksi >= 0 && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 pt-3 dark:border-white/10">{sel[aksi]}</div>}
+          </article>
+        )
+      })}
     </div>
   )
 }

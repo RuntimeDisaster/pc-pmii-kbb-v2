@@ -1,31 +1,29 @@
 'use client'
-import { kabari } from '@/lib/umpan'
 import { useCallback, useEffect, useState } from 'react'
+import { Award, Bell, Building2, FileCheck2, Image as ImageIcon, Landmark, LayoutGrid, LogOut, Mail, Map, MapPin, Moon, Network, Newspaper, PenSquare, School, Settings, Sun, User, UserCog } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import Pengaturan from '@/components/Pengaturan'
-import Struktur from '@/components/Struktur'
-import { Activity, ArrowRight, Bell, Building2, ChevronDown, Database, FileText, Globe, LayoutGrid, LogOut, Moon, Sun, X, MapPin, Menu, Search, Settings, Sparkles, User, UserCog, Users } from 'lucide-react'
+import { kabari } from '@/lib/umpan'
+import { Kerangka } from '@/components/Keadaan'
+import Samping, { kaca } from '@/components/Samping'
+import Grafik from '@/components/Grafik'
+import Ringkasan from '@/components/Ringkasan'
 import Unit from '@/components/Unit'
 import Akun from '@/components/Akun'
-import Ringkasan, { WARNA } from '@/components/Ringkasan'
-import Grafik from '@/components/Grafik'
+import Tulisan from '@/components/Tulisan'
+import Struktur from '@/components/Struktur'
 import Unggulan from '@/components/Unggulan'
-import { Kerangka } from '@/components/Keadaan'
+import Pesan from '@/components/Pesan'
 import SK from '@/components/SK'
 import AjukanSK from '@/components/AjukanSK'
-import { Award, FileCheck2, GraduationCap, Image as ImageIcon, Landmark, Mail, Map, Network, Newspaper, PenSquare, School } from 'lucide-react'
-import Pesan from '@/components/Pesan'
-import Tulisan from '@/components/Tulisan'
-import { Kelas, Sertifikat } from '@/components/Kegiatan'
+import Pengaturan from '@/components/Pengaturan'
+import { Sertifikat } from '@/components/Kegiatan'
 
 const LEVEL = ['PB', 'PKC', 'PC', 'PK', 'PR']
-const PERAN = ['superadmin', 'pb', 'pkc', 'pc', 'pk', 'pr', 'kader']
-const STATUS = ['baru', 'menunggu', 'disetujui', 'ditolak']
-const input = 'w-full rounded-lg bg-white px-3 py-2 text-slate-900'
-const utama = 'rounded-lg bg-[#f59e0b] px-4 py-2 font-semibold text-[#0f172a]'
-const biasa = 'rounded-lg border border-slate-200 dark:border-white/10 px-3 py-2'
-const kartu = 'rounded-2xl border border-slate-200 dark:border-white/10 bg-gradient-to-br from-white to-slate-50 dark:from-[#1e293b] dark:to-[#0f172a] p-4'
-const item = 'relative w-auto rounded-xl px-3 py-2.5 text-left text-sm md:w-full'
+const IKON = { Dashboard: LayoutGrid, Akun: UserCog, PB: Landmark, PKC: Map, PC: Building2, PK: School, PR: MapPin, 'Kabar Pergerakan': Newspaper, 'Opini Kader': PenSquare, 'Gambar Unggulan': ImageIcon, 'Struktur Pengurus': Network, 'Pesan Masuk': Mail, Sertifikat: Award, 'Pengajuan SK': FileCheck2, Pengaturan: Settings }
+const BULAT = ['bg-blue-600', 'bg-white !text-rose-600', 'bg-orange-500', 'bg-pink-600', 'bg-emerald-600', 'bg-violet-600']
+const input = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 dark:border-white/15 dark:bg-slate-900 dark:text-white'
+const utama = 'rounded-full bg-amber-400 px-5 py-3 text-sm font-bold text-slate-900'
+const kartu = 'rounded-3xl border border-slate-200 bg-white/80 p-5 dark:border-white/10 dark:bg-white/5'
 
 export default function Dashboard() {
   const [saya, setSaya] = useState(null)
@@ -33,22 +31,17 @@ export default function Dashboard() {
   const [akun, setAkun] = useState([])
   const [menu, setMenu] = useState('Dashboard')
   const [pk, setPk] = useState('')
-  const [buka, setBuka] = useState(false)
-  const [ciut, setCiut] = useState(true)
   const [laci, setLaci] = useState(null)
-  const [malam, setMalam] = useState(false)
+  const [malam, setMalam] = useState(true)
   const [notif, setNotif] = useState(false)
   const [gagal, setGagal] = useState(false)
-  useEffect(() => { try { setMalam(localStorage.getItem('malam') === '1') } catch {} }, [])
+  const [berita, setBerita] = useState(0)
+  useEffect(() => { try { setMalam(localStorage.getItem('malam') !== '0') } catch {} }, [])
   useEffect(() => {
     document.documentElement.classList.toggle('dark', malam)
     return () => document.documentElement.classList.remove('dark')
   }, [malam])
   const ganti = () => { try { localStorage.setItem('malam', malam ? '0' : '1') } catch {} setMalam(!malam) }
-  const [profil, setProfil] = useState(false)
-  const [tutup, setTutup] = useState([])
-  const [cari, setCari] = useState('')
-  const [berita, setBerita] = useState(0)
 
   const muat = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession()
@@ -83,56 +76,27 @@ export default function Dashboard() {
   const admin = aktif && saya.peran !== 'kader'
   const di = id => saya.peran === 'superadmin' || (id && (id === saya.unit_id || di(unit.find(u => u.id === id)?.induk_id)))
   const mulai = saya.peran === 'superadmin' ? 0 : LEVEL.indexOf(saya.peran.toUpperCase()) + 1
-  const KONTEN = ['Kabar Pergerakan', 'Opini Kader', 'Class', 'Sertifikat']
-  const menus = ['Dashboard',
-    ...(aktif ? KONTEN : []),
-    ...(admin && saya.peran !== 'pr' ? LEVEL.slice(mulai) : []),
-    ...(aktif && saya.peran === 'superadmin' ? ['Akun'] : []),
-    ...(aktif && saya.peran === 'pk' ? ['Pengajuan SK'] : []),
-    ...(aktif && ['superadmin', 'pc'].includes(saya.peran) ? ['Gambar Unggulan', 'Struktur Pengurus', 'Pesan Masuk', 'Pengajuan SK'] : []),
-    ...(aktif ? ['Pengaturan'] : [])]
-  const antrean = akun.filter(a => a.status === 'menunggu' && a.id !== saya.id)
+  const pusat = aktif && ['superadmin', 'pc'].includes(saya.peran)
+  const grup = [
+    ['Utama', LayoutGrid, 'bg-blue-600', ['Dashboard', ...(aktif && saya.peran === 'superadmin' ? ['Akun'] : [])]],
+    ['Database', School, 'bg-sky-600', admin && saya.peran !== 'pr' ? LEVEL.slice(mulai) : []],
+    ['Konten', Newspaper, 'bg-pink-600', [...(aktif ? ['Kabar Pergerakan', 'Opini Kader'] : []), ...(pusat ? ['Gambar Unggulan', 'Struktur Pengurus', 'Pesan Masuk'] : [])]],
+    ['Layanan', Award, 'bg-violet-600', [...(aktif ? ['Sertifikat'] : []), ...(pusat || (aktif && saya.peran === 'pk') ? ['Pengajuan SK'] : [])]],
+  ].filter(g => g[3].length)
+  const semua = grup.flatMap(g => g[3])
+  const label = m => LEVEL.includes(m) ? `Data ${m}` : m === 'Akun' ? 'Kelola Akun' : m
+  const pilih = m => { setMenu(m); setLaci(null); setNotif(false); window.scrollTo({ top: 0 }) }
+  const PC = saya.peran === 'superadmin' ? 'Superadmin' : saya.peran === 'kader' ? 'Kader' : saya.peran.toUpperCase()
+  const antrean = admin ? akun.filter(a => a.status === 'menunggu' && a.id !== saya.id) : []
   const daftarUnit = unit.filter(u => u.tingkat === menu && di(u.induk_id))
   const induk = unit.filter(u => u.tingkat === LEVEL[LEVEL.indexOf(menu) - 1] && di(u.id))
   const rayon = unit.filter(u => u.induk_id === pk && u.tingkat === 'PR')
-
-  const PC = saya.peran === 'superadmin' ? 'Superadmin' : saya.peran === 'kader' ? 'Kader' : saya.peran.toUpperCase()
-  const grup = [
-    ['Dashboard', LayoutGrid, 'from-orange-500 to-amber-500 text-white', ['Dashboard']],
-    ['Account', UserCog, 'from-fuchsia-500 to-pink-500 text-white', ['Akun']],
-    ['Database', Database, 'from-sky-500 to-cyan-500 text-white', LEVEL],
-    ['Web Content', Globe, 'from-emerald-500 to-teal-500 text-white', ['Kabar Pergerakan', 'Opini Kader', 'Gambar Unggulan', 'Struktur Pengurus', 'Pesan Masuk']],
-    ['Activity', Activity, 'from-violet-500 to-purple-500 text-white', ['Class', 'Sertifikat', 'Pengajuan SK']],
-  ].map(([n, I, w, isi]) => [n, I, w, isi.filter(m => menus.includes(m))]).filter(g => g[3].length)
-  const label = m => LEVEL.includes(m) ? `Data ${m}` : m === 'Dashboard' ? 'Overview' : m === 'Akun' ? 'Kelola Akun' : m
-  const judul = m => m === 'Dashboard' ? `Dashboard ${PC}` : label(m)
-  const IKON = { Dashboard: LayoutGrid, Akun: UserCog, PB: Landmark, PKC: Map, PC: Building2, PK: School, PR: MapPin, 'Kabar Pergerakan': Newspaper, 'Opini Kader': PenSquare, 'Gambar Unggulan': ImageIcon, 'Struktur Pengurus': Network, 'Pesan Masuk': Mail, Class: GraduationCap, Sertifikat: Award, 'Pengajuan SK': FileCheck2, Pengaturan: Settings, Keluar: LogOut }
-  const Ik = ({ m }) => { const I = IKON[m] || FileText; return <I className="h-4 w-4 shrink-0" /> }
-  const pilih = m => { setMenu(m); setLaci(null); setCari('') }
-  const hasil = cari ? menus.filter(m => label(m).toLowerCase().includes(cari.toLowerCase())) : []
-  const huruf = (saya.nama || saya.email || '?').slice(0, 2).toUpperCase()
-  const statistik = [
-    ['Total Kader', akun.filter(a => a.peran === 'kader' && a.status === 'disetujui').length, Users, 'from-blue-100 dark:from-blue-900/70 to-white dark:to-blue-950/40', 'bg-blue-500 text-white', saya.peran === 'superadmin' ? 'Akun' : null],
-    ['Komisariat', unit.filter(u => u.tingkat === 'PK' && di(u.id)).length, Building2, 'from-emerald-100 dark:from-emerald-900/70 to-white dark:to-emerald-950/40', 'bg-emerald-500 text-white', 'PK'],
-    ['Rayon', unit.filter(u => u.tingkat === 'PR' && di(u.id)).length, MapPin, 'from-purple-100 dark:from-purple-900/70 to-white dark:to-purple-950/40', 'bg-purple-500 text-white', 'PR'],
-    ['Berita', berita, FileText, 'from-amber-100 dark:from-amber-900/70 to-white dark:to-amber-950/40', 'bg-amber-500', 'Kabar Pergerakan'],
-  ]
-
-  function ekspor() {
-    const isi = [['Nama', 'Induk'], ...daftarUnit.map(u => [u.nama, nama(u.induk_id)])]
-      .map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\n')
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob(['\ufeff' + isi], { type: 'text/csv' }))
-    a.download = `data-${menu}.csv`
-    a.click()
-  }
-
-  function tambah(e) {
-    e.preventDefault()
-    const f = Object.fromEntries(new FormData(e.target))
-    jalankan(supabase.from('unit').insert({ tingkat: menu, nama: f.nama, induk_id: f.induk || null }))
-    e.target.reset()
-  }
+  const putuskan = (id, ya) => jalankan(supabase.rpc('putuskan', { p_id: id, p_setuju: ya }))
+  const jam = new Date().getHours()
+  const Ikon = IKON[menu] || LayoutGrid
+  const dok = ['Dashboard', 'Kabar Pergerakan', 'Opini Kader', 'Sertifikat', 'PK', 'Akun'].filter(m => semua.includes(m))
+  const keluar = async () => { await supabase.auth.signOut(); location.href = '/' }
+  const bulat = 'rounded-full p-2.5 bg-white/70 dark:bg-white/10'
 
   function ajukan(e) {
     e.preventDefault()
@@ -140,96 +104,28 @@ export default function Dashboard() {
     jalankan(supabase.rpc('ajukan', { p_nama: f.nama, p_hp: f.hp, p_unit: f.rayon || f.komisariat }))
   }
 
-  function simpan(e, id) {
-    e.preventDefault()
-    const f = Object.fromEntries(new FormData(e.target))
-    jalankan(supabase.rpc('atur_akun', { p_id: id, p_peran: f.peran, p_status: f.status, p_unit: f.unit || null }))
-  }
-
   return (
-    <div className="min-h-screen min-h-screen bg-[#f4f6fb] text-slate-900 dark:bg-[#0b1020] dark:text-slate-100">
-
-      {laci && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={() => setLaci(null)} />}
-      <nav aria-label="Navigasi bawah" className="fixed inset-x-3 bottom-3 z-40 mb-[env(safe-area-inset-bottom)] print:hidden lg:hidden">
-        {laci && (
-          <div className="mb-2 max-h-[55vh] overflow-y-auto rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#141d36] p-4 shadow-2xl animate-in slide-in-from-bottom-4">
-            <div className="mb-3 flex items-center justify-between"><p className="font-semibold">{laci}</p><button aria-label="Tutup" onClick={() => setLaci(null)}><X className="h-4 w-4" /></button></div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {(laci === 'Saya' ? (aktif ? ['Pengaturan', 'Keluar'] : ['Keluar']) : grup.find(g => g[0] === laci)?.[3] || []).map(m => (
-                <button key={m} onClick={async () => { if (m !== 'Keluar') return pilih(m); await supabase.auth.signOut(); location.href = '/' }} className={`flex min-h-[56px] items-center gap-2 text-left rounded-2xl border p-3 text-sm font-medium ${menu === m ? 'border-[#f59e0b] bg-[#f59e0b]/15' : 'border-slate-200 dark:border-white/10'} ${m === 'Keluar' ? 'text-red-700 dark:text-red-400' : ''}`}><Ik m={m} />{m === 'Keluar' ? m : label(m)}</button>
-              ))}
+    <div className="min-h-screen bg-gradient-to-br from-slate-200 via-blue-100 to-amber-100 text-slate-900 lg:flex dark:from-slate-950 dark:via-slate-900 dark:to-blue-950 dark:text-slate-100">
+      <Samping {...{ grup, menu, pilih, label, saya, malam, ganti }} ikon={IKON} lencana={{ Dashboard: antrean.length }} />
+      <div className="min-w-0 flex-1 p-3 pb-32">
+        <div className={`rounded-[28px] p-4 md:p-6 ${kaca}`}>
+          <header className="mb-5 flex items-center gap-3 print:hidden">
+            <span className={`hidden sm:block ${bulat}`}><Ikon className="h-5 w-5" /></span>
+            <div className="min-w-0 flex-1"><h1 className="truncate text-xl font-bold md:text-2xl">{menu === 'Dashboard' ? `Selamat ${jam < 11 ? 'pagi' : jam < 15 ? 'siang' : jam < 18 ? 'sore' : 'malam'}, ${saya.nama || 'Sahabat'}` : label(menu)}</h1><p className="text-xs text-slate-600 dark:text-slate-400">{PC} · {nama(saya.unit_id)}</p></div>
+            <button aria-label={malam ? 'Mode terang' : 'Mode gelap'} onClick={ganti} className={`lg:hidden ${bulat}`}>{malam ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>
+            <div className="relative">
+              <button aria-label="Notifikasi" aria-expanded={notif} onClick={() => setNotif(!notif)} className={bulat}><Bell className="h-5 w-5" />{antrean.length > 0 && <span className="absolute -right-1 -top-1 rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white">{antrean.length}</span>}</button>
+              {notif && (
+                <div className="absolute right-0 top-full z-40 mt-2 w-64 rounded-3xl border border-slate-200 bg-white p-4 text-sm shadow-xl dark:border-white/10 dark:bg-slate-900">
+                  <p className="mb-2 font-semibold">Pendaftar menunggu</p>
+                  {antrean.length === 0 && <p>Tidak ada notifikasi.</p>}
+                  {antrean.slice(0, 5).map(o => <button key={o.id} onClick={() => pilih('Dashboard')} className="block w-full py-2 text-left">{o.nama}</button>)}
+                </div>
+              )}
             </div>
-          </div>
-        )}
-        <div className="flex rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#141d36] p-2 shadow-2xl">
-          {[...grup, ['Saya', User, '', ['Pengaturan', 'Keluar']]].map(([n, I, , isi]) => {
-            const nyala = laci ? laci === n : isi.includes(menu)
-            return (
-              <button key={n} onClick={() => isi.length === 1 && n !== 'Saya' ? pilih(isi[0]) : setLaci(laci === n ? null : n)} className="flex min-w-0 flex-1 flex-col items-center gap-1">
-                <span className={`rounded-full px-3 py-1.5 ${nyala ? 'bg-[#1e3a8a] text-white' : 'text-slate-600 dark:text-slate-300'}`}><I className="h-5 w-5" /></span>
-                <span className={`max-w-full truncate text-[10px] ${nyala ? 'font-bold' : 'text-slate-600 dark:text-slate-300'}`}>{n === 'Web Content' ? 'Konten' : n}</span>
-              </button>
-            )
-          })}
-        </div>
-      </nav>
+          </header>
 
-      <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-slate-200 dark:border-white/10 bg-white dark:bg-[#141d36] px-4 py-3 print:hidden md:px-8">
-          
-          <img src="/logo-pmii.png" alt="Logo PMII" className="h-9" />
-          <span className="flex-1 font-bold lg:flex-none">PMII Connect</span>
-          <nav className="hidden flex-1 flex-wrap justify-center gap-1 lg:flex">
-            {[...grup, ['Saya', User, '', aktif ? ['Pengaturan', 'Keluar'] : ['Keluar']]].map(([n, I, w, isi]) => (
-              <div key={n} className="relative">
-                <button aria-expanded={laci === n} onClick={() => isi.length === 1 && isi[0] !== 'Keluar' ? pilih(isi[0]) : setLaci(laci === n ? null : n)} className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium ${isi.includes(menu) ? 'bg-[#1e3a8a] text-white' : 'hover:bg-slate-100 dark:hover:bg-white/10'}`}><I className="h-4 w-4" />{n}{isi.length > 1 && <ChevronDown className="h-3 w-3" />}</button>
-                {laci === n && (
-                  <div className="absolute left-0 top-full z-40 mt-2 w-56 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#141d36] p-2 shadow-xl">
-                    {isi.map(m => <button key={m} onClick={async () => { if (m !== 'Keluar') return pilih(m); await supabase.auth.signOut(); location.href = '/' }} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-white/10 ${menu === m ? 'font-semibold text-[#b45309]' : ''}`}><Ik m={m} />{m === 'Keluar' ? m : label(m)}</button>)}
-                  </div>
-                )}
-              </div>
-            ))}
-          </nav>
-          <div className="relative hidden xl:block">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-slate-600 dark:text-slate-300" />
-            <input value={cari} onChange={e => setCari(e.target.value)} placeholder="Cari menu..." className="w-48 rounded-full border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 py-2 pl-9 pr-3 text-sm" />
-            {hasil.length > 0 && <div className="absolute w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#141d36] p-1">{hasil.map(m => <button key={m} onClick={() => pilih(m)} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 dark:hover:bg-white/10">{label(m)}</button>)}</div>}
-          </div>
-          <button aria-label={malam ? 'Mode terang' : 'Mode gelap'} onClick={ganti} className="rounded-full p-2">{malam ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}</button>
-          <div className="relative">
-            <button aria-label="Notifikasi" aria-expanded={notif} className="relative p-2" onClick={() => { setNotif(!notif); setLaci(null) }}>
-              <Bell className="h-5 w-5" />
-              {admin && antrean.length > 0 && <span className="absolute right-0 top-0 rounded-full bg-[#f59e0b] px-1.5 text-xs font-bold text-[#000]">{antrean.length}</span>}
-            </button>
-            {notif && (
-              <div className="absolute right-0 top-full z-40 mt-2 w-64 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#141d36] p-3 text-sm shadow-xl">
-                <p className="mb-2 font-semibold">Pendaftar menunggu</p>
-                {(!admin || antrean.length === 0) && <p className="text-slate-600 dark:text-slate-300">Tidak ada notifikasi.</p>}
-                {admin && antrean.slice(0, 5).map(o => <button key={o.id} onClick={() => { pilih('Dashboard'); setNotif(false) }} className="block w-full rounded-xl px-2 py-2 text-left hover:bg-slate-100 dark:hover:bg-white/10">{o.nama}<small className="block text-slate-600 dark:text-slate-300">{nama(o.unit_id)}</small></button>)}
-              </div>
-            )}
-          </div>
-        </header>
-
-      <main key={menu} className="mx-auto max-w-7xl space-y-6 p-4 pb-32 md:p-8 md:pb-28 lg:pb-8">
-        {menu === 'Dashboard' && (
-          <h1 className="text-3xl font-semibold">Selamat {new Date().getHours() < 11 ? 'pagi' : new Date().getHours() < 15 ? 'siang' : new Date().getHours() < 18 ? 'sore' : 'malam'}, {saya.nama || 'Sahabat'}!</h1>
-        )}
-        {menu !== 'Dashboard' && <h1 className="text-2xl font-semibold">{judul(menu)}</h1>}
-        {menu === 'Dashboard' && admin && (
-          <div className="grid grid-cols-2 overflow-hidden rounded-3xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#141d36] lg:grid-cols-4">
-            {statistik.map(([teks, n, I, , , tujuan]) => (
-              <button key={teks} disabled={!menus.includes(tujuan)} onClick={() => pilih(tujuan)} className="border-r border-slate-200 dark:border-white/10 p-5 text-left">
-                <span className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300"><I className="h-4 w-4" />{teks}</span><span className="mt-2 block text-4xl font-semibold">{n}</span>
-              </button>
-            ))}
-          </div>
-        )}
-        {menu === 'Dashboard' && admin && <Grafik unit={unit} akun={akun} di={di} />}
-        {menu === 'Pengajuan SK' && (saya.peran === 'pk' ? <AjukanSK komisariat={nama(saya.unit_id)} /> : <SK nama={nama} />)}
-        {menu === 'Gambar Unggulan' && <Unggulan />}
-
+          <main key={menu} className="space-y-5">
         {menu === 'Dashboard' && ['baru', 'ditolak'].includes(saya.status) && (
           <form onSubmit={ajukan} className={`${kartu} max-w-md space-y-3`}>
             <p>{saya.status === 'ditolak' ? 'Pendaftaran ditolak. Periksa data lalu kirim lagi.' : 'Lengkapi pendaftaran kader.'}</p>
@@ -248,33 +144,40 @@ export default function Dashboard() {
             <button className={utama}>Kirim pendaftaran</button>
           </form>
         )}
-        {menu === 'Dashboard' && saya.status === 'menunggu' && <p className={kartu}>Pendaftaran Anda sedang menunggu persetujuan.</p>}
-        {menu === 'Dashboard' && admin && (
-          <>
-            <h2 className="font-semibold">Pendaftar menunggu ({antrean.length})</h2>
-            {antrean.map(o => (
-              <div key={o.id} className={`${kartu} flex flex-wrap items-center gap-2`}>
-                <span className="flex-1">{o.nama} ({nama(o.unit_id)}), {o.no_hp}</span>
-                <button className={utama} onClick={() => jalankan(supabase.rpc('putuskan', { p_id: o.id, p_setuju: true }))}>Setujui</button>
-                <button className={biasa} onClick={() => jalankan(supabase.rpc('putuskan', { p_id: o.id, p_setuju: false }))}>Tolak</button>
+            {menu === 'Dashboard' && saya.status === 'menunggu' && <p className={kartu}>Pendaftaran Anda sedang menunggu persetujuan.</p>}
+            {menu === 'Dashboard' && admin && <Grafik {...{ unit, akun, di, antrean, putuskan, nama, pilih }} />}
+            {menu === 'Dashboard' && aktif && !admin && <Ringkasan saya={saya} grup={grup} pilih={pilih} label={label} unitKu={nama(saya.unit_id)} />}
+            {LEVEL.includes(menu) && <Unit key={menu} tingkat={menu} daftar={daftarUnit} induk={induk} nama={nama} muat={muat} oleh={`${saya.nama || saya.email} (${PC})`} />}
+            {menu === 'Akun' && <Akun akun={akun.filter(a => a.id !== saya.id)} unit={unit} nama={nama} muat={muat} />}
+            {['Kabar Pergerakan', 'Opini Kader'].includes(menu) && <Tulisan key={menu} opini={menu === 'Opini Kader'} saya={saya} />}
+            {menu === 'Sertifikat' && <Sertifikat saya={saya} akun={akun} />}
+            {menu === 'Gambar Unggulan' && <Unggulan />}
+            {menu === 'Struktur Pengurus' && <Struktur />}
+            {menu === 'Pesan Masuk' && <Pesan />}
+            {menu === 'Pengajuan SK' && (saya.peran === 'pk' ? <AjukanSK komisariat={nama(saya.unit_id)} /> : <SK nama={nama} />)}
+            {menu === 'Pengaturan' && <Pengaturan saya={saya} muat={muat} unit={nama(saya.unit_id)} />}
+          </main>
+        </div>
+      </div>
+
+      {laci && <div className="fixed inset-0 z-30 bg-black/40" onClick={() => setLaci(null)} />}
+      <nav aria-label="Dock" className="fixed inset-x-2 bottom-3 z-40 mx-auto max-w-xl print:hidden">
+        {laci && (
+          <div className={`mb-2 max-h-[60vh] overflow-y-auto rounded-3xl p-4 lg:hidden ${kaca}`}>
+            {(laci === 'Saya' ? [['Akun saya', , , ['Pengaturan', 'Keluar']]] : grup).map(([n, , , isi]) => (
+              <div key={n} className="mb-3"><p className="mb-2 text-xs font-bold uppercase tracking-widest">{n}</p>
+                <div className="grid grid-cols-3 gap-2">{isi.map(m => { const I = m === 'Keluar' ? LogOut : IKON[m]; return <button key={m} onClick={() => m === 'Keluar' ? keluar() : pilih(m)} className={`flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-2xl p-2 text-center text-xs font-semibold ${menu === m ? 'bg-blue-700 text-white' : 'bg-white/80 dark:bg-white/10'}`}><I className="h-5 w-5" />{label(m)}</button> })}</div>
               </div>
             ))}
-          </>
+          </div>
         )}
-
-        {menu === 'Class' && <Kelas saya={saya} di={di} />}
-        {menu === 'Sertifikat' && <Sertifikat saya={saya} akun={akun} />}
-        {['Kabar Pergerakan', 'Opini Kader'].includes(menu) && <Tulisan key={menu} opini={menu === 'Opini Kader'} saya={saya} />}
-
-        {menu === 'Struktur Pengurus' && <Struktur />}
-        {menu === 'Pesan Masuk' && <Pesan />}
-        {menu === 'Pengaturan' && <Pengaturan saya={saya} muat={muat} oleh={`${saya.nama || saya.email} (${PC})`} />}
-
-        {menu === 'Dashboard' && aktif && !admin && <Ringkasan saya={saya} grup={grup} pilih={pilih} label={label} unitKu={[nama(saya.unit_id), nama(unit.find(u => u.id === saya.unit_id)?.induk_id)].filter(x => x !== '-').join(' • ')} />}
-        {LEVEL.includes(menu) && <Unit key={menu} tingkat={menu} daftar={daftarUnit} induk={induk} nama={nama} muat={muat} />}
-        {menu === 'Akun' && <Akun akun={akun.filter(a => a.id !== saya.id)} unit={unit} nama={nama} muat={muat} />}
-      </main>
-      </div>
+        <div className={`flex items-center justify-center gap-2 rounded-full p-2 ${kaca}`}>
+          {dok.map((m, i) => { const I = IKON[m]; return <button key={m} aria-label={label(m)} title={label(m)} onClick={() => pilih(m)} className={`relative flex h-11 w-11 items-center justify-center rounded-full text-white shadow hover:-translate-y-2 ${BULAT[i]} ${i > 3 ? 'hidden sm:flex' : ''}`}><I className="h-5 w-5" />{menu === m && <span className="absolute -bottom-1.5 h-1 w-1 rounded-full bg-slate-900 dark:bg-white" />}</button> })}
+          <button aria-label="Semua menu" onClick={() => setLaci(laci === 'Menu' ? null : 'Menu')} className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-800 text-white lg:hidden"><LayoutGrid className="h-5 w-5" /></button>
+          <button aria-label="Akun saya" onClick={() => setLaci(laci === 'Saya' ? null : 'Saya')} className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-slate-900 lg:hidden"><User className="h-5 w-5" /></button>
+          <button aria-label="Keluar" onClick={keluar} className="hidden h-11 w-11 items-center justify-center rounded-full bg-red-600 text-white lg:flex"><LogOut className="h-5 w-5" /></button>
+        </div>
+      </nav>
     </div>
   )
 }

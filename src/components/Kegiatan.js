@@ -20,56 +20,6 @@ function useData(tabel, kolom) {
   return [data, jalankan]
 }
 
-export function Kelas({ saya, di }) {
-  const [data, jalankan] = useData('kelas', '*, peserta(user_id, nama)')
-  const [edit, setEdit] = useState(null)
-  const [buang, setBuang] = useState(null)
-  const admin = saya.peran !== 'kader'
-
-  async function simpan(e) {
-    e.preventDefault()
-    const f = Object.fromEntries(new FormData(e.target))
-    f.tanggal = f.tanggal || null
-    const t = supabase.from('kelas')
-    if (await jalankan(edit.id ? t.update(f).eq('id', edit.id) : t.insert(f))) { setEdit(null) }
-  }
-
-  return (
-    <>
-      {admin && <Bar><button className={utama} onClick={() => setEdit({})}>+ Tambah Kelas</button></Bar>}
-      {edit && (
-        <Modal judul={edit.id ? 'Edit kelas' : 'Tambah kelas'} tutup={() => setEdit(null)}>
-        <form onSubmit={simpan} className="space-y-3">
-          <input name="judul" placeholder="Nama kelas" required defaultValue={edit?.judul} className={input} />
-          <input name="tanggal" type="date" defaultValue={edit?.tanggal || ''} className={input} />
-          <input name="lokasi" placeholder="Lokasi" defaultValue={edit?.lokasi || ''} className={input} />
-          <textarea name="deskripsi" placeholder="Keterangan" defaultValue={edit?.deskripsi || ''} className={input} />
-          <button className={utama}>Simpan</button>
-        </form>
-        </Modal>
-      )}
-      <Tabel kepala={['Kelas', 'Tanggal', 'Lokasi', 'Peserta', 'Aksi']}>
-        {data.map(k => {
-          const ikut = k.peserta.some(p => p.user_id === saya.id)
-          const kelola = admin && di(k.unit_id)
-          return (
-            <tr key={k.id}>
-              <td className="font-semibold">{k.judul}<small className="block font-normal text-slate-600 dark:text-slate-300">{k.deskripsi}</small></td>
-              <td>{k.tanggal || '-'}</td><td>{k.lokasi || '-'}</td>
-              <td>{kelola ? <>{k.peserta.length}<small className="block text-slate-600 dark:text-slate-300">{k.peserta.map(p => p.nama).join(', ')}</small></> : ikut ? 'Terdaftar' : '-'}</td>
-              <td className="whitespace-nowrap">
-                <button className={ikut ? biasa : utama} onClick={() => jalankan(ikut ? supabase.from('peserta').delete().eq('kelas_id', k.id).eq('user_id', saya.id) : supabase.from('peserta').insert({ kelas_id: k.id }))}>{ikut ? 'Batal ikut' : 'Gabung'}</button>
-                {kelola && <Aksi ubah={() => setEdit(k)} hapus={() => setBuang(k)} />}
-              </td>
-            </tr>
-          )
-        })}
-      </Tabel>
-      {buang && <Hapus apa={buang.judul} tutup={() => setBuang(null)} ya={async () => { await jalankan(supabase.from('kelas').delete().eq('id', buang.id)); setBuang(null) }} />}
-    </>
-  )
-}
-
 export function Sertifikat({ saya, akun }) {
   const [data, jalankan] = useData('sertifikat', '*')
   const [edit, setEdit] = useState(null)
