@@ -374,3 +374,9 @@ button:disabled { cursor: not-allowed; opacity: .55 }
 @keyframes muncul { from { opacity: 0; transform: translateY(12px) } to { opacity: 1 } }
 main > div > * { animation: muncul .4s ease both }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+
+/* scrollbar tipis pada sidebar */
+.gulir { scrollbar-width: thin; scrollbar-color: rgb(100 116 139 / .45) transparent }
+.gulir::-webkit-scrollbar { width: 4px }
+.gulir::-webkit-scrollbar-thumb { background: rgb(100 116 139 / .45); border-radius: 8px }
+.gulir::-webkit-scrollbar-track { background: transparent }

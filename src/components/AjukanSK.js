@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { BERKAS, STATUS_SK } from '@/lib/berkas-sk'
 import { Kerangka } from '@/components/Keadaan'
 import { input, utama } from '@/components/Modal'
+import FormatSK, { unduh } from '@/components/FormatSK'
 
 const kartu = 'rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 p-5'
 
@@ -59,9 +60,11 @@ export default function AjukanSK({ komisariat }) {
         <div key={r.id} className={`${kartu} space-y-1`}>
           <p className="font-bold">{STATUS_SK[r.status]}</p>
           <p className="text-sm">{r.kode} · {new Date(r.dibuat).toLocaleDateString('id-ID')} · {r.nama}</p>
+          {r.status === 'terbit' && r.file_sk && <button className={`${utama} !mt-3`} onClick={() => unduh('sk-resmi', r.file_sk, `SK ${komisariat}.pdf`)}>Unduh SK</button>}
           {r.catatan && <p className="whitespace-pre-line text-sm">Catatan admin: {r.catatan}</p>}
         </div>
       ))}
+      <FormatSK />
       {!aktif && (
         <form onSubmit={kirim} className={`${kartu} space-y-4`}>
           <h2 className="text-lg font-bold">Formulir Pengajuan</h2>
