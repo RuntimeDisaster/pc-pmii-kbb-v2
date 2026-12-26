@@ -57,7 +57,8 @@ export default function LoginPage() {
             {[false, true].map(d => <button key={String(d)} type="button" onClick={() => { setDaftar(d); setError('') }} className={`rounded-full py-2 ${daftar === d ? 'bg-[#1e3a8a] text-[#fff]' : 'text-slate-500'}`}>{d ? 'Daftar' : 'Masuk'}</button>)}
           </div>
           <button type="button" onClick={google} className="flex w-full items-center justify-center gap-3 rounded-full border border-[#747775] bg-[#fff] py-3 text-sm font-medium text-[#1f1f1f] hover:bg-[#f2f2f2]">
-            <img src="/google.svg" alt="" className="h-5 w-5" onError={e => { e.currentTarget.style.display = 'none' }} />
+            {/* logo resmi dimuat dari server Google */}
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" className="h-5 w-5" />
             Lanjutkan dengan Google
           </button>
           <p className="my-4 flex items-center gap-3 text-xs text-slate-400 before:h-px before:flex-1 before:bg-slate-200 after:h-px after:flex-1 after:bg-slate-200">atau dengan email</p>

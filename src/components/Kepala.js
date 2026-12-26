@@ -15,9 +15,9 @@ export function Kepala() {
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3">
         <Link href="/" className="flex flex-1 items-center gap-3">
           <img src="/logo-pmii.png" alt="Logo PMII" className="h-11" />
-          <span className="leading-tight">
-            <span className="block text-lg font-extrabold text-[#0b3a82]">PC PMII</span>
-            <span className="block whitespace-nowrap text-xs font-bold text-amber-800">Kab. Bandung Barat</span>
+          <span className="text-sm font-extrabold leading-tight text-[#0b3a82] sm:text-base">
+            <span className="block">Pengurus Cabang PMII</span>
+            <span className="block">Kabupaten Bandung Barat</span>
           </span>
         </Link>
         <nav className="hidden gap-1 rounded-full border border-slate-200 bg-slate-50 p-1 lg:flex">{TAUTAN.map(item)}</nav>
